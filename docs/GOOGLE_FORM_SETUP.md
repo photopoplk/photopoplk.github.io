@@ -35,8 +35,13 @@ page promises, so keep the wording close.
 
 | # | Question | Type | Required | Options / notes |
 |---|----------|------|----------|-----------------|
-| 5 | Which package interests you? | Multiple choice | No | Silver (2 hrs) · Gold (3 hrs) · Platinum (4 hrs) · Diamond (full day) · Not sure yet |
-| 6 | Any add-ons? | Checkboxes | No | Custom branding · Premium backdrop · Extended hours |
+| 5 | Which package interests you? | Multiple choice | No | Not sure yet · Silver (2 hrs) · Gold (3 hrs) · Platinum (4 hrs) · Diamond (full day) · Wedding Petite (up to 100 guests) · Wedding Classic (100 to 200 guests) · Wedding Grand (200 to 350 guests) · Wedding Royal (350+ guests) · Custom package |
+| 6 | Any add-ons? | Checkboxes | No | Custom branding · Premium backdrop · Extended hours · 6x4 print upgrade · Other |
+
+The wedding, custom and 6x4 options were added on 10 Dec 2026 — see
+`docs/pricing-changelog.md`. **Add new options to the existing questions;
+never delete and re-create a question**, because a new question gets a new
+`entry` ID and the site would stop filling it.
 | 7 | Anything else we should know? | Paragraph | No | e.g. outdoor venue, specific colours, tight setup window |
 
 ### Section 3 — How to Reach You

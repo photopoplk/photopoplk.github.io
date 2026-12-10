@@ -5,6 +5,8 @@ import FaqItem from '../components/FaqItem.astro';
 import Icon from '../components/Icon.astro';
 import { config, whatsappLink, hasRealPhone } from '../lib/config';
 
+const printPolicy = config.pricing.print_policy;
+
 const showWhatsApp = hasRealPhone();
 
 const sections = [
@@ -21,7 +23,7 @@ const sections = [
       },
       {
         q: 'Do you provide support during the event?',
-        a: 'Yes. Every package includes a PhotoPop operator who sets up, stays with the booth throughout your event to help guests and keep everything running, and packs down afterwards. Diamond adds a second crew member.',
+        a: 'Yes. Every package includes a PhotoPop operator who sets up, stays with the booth throughout your event to help guests and keep everything running, and packs down afterwards. Diamond and the Royal wedding package add a second crew member.',
       },
       {
         q: 'How much space does the booth need?',
@@ -39,6 +41,14 @@ const sections = [
       {
         q: 'Is the quoted price final?',
         a: 'Yes. Your quote covers the package and any add-ons you have chosen, including setup, teardown and travel within Colombo. Nothing is added afterwards unless you ask for something extra on the day.',
+      },
+      {
+        q: 'Do you have wedding packages?',
+        a: 'Yes. Petite (up to 100 guests) from LKR 39,000, Classic (100 to 200) from LKR 60,000, Grand (200 to 350) from LKR 85,000 and Royal (350+) from LKR 120,000. Each one prints 6x4 thank-you cards with your names and date. See the Packages page for what each includes.',
+      },
+      {
+        q: 'Can I get a custom package?',
+        a: 'Yes. For longer or multi-day events, pop-ups, brand activations or anything the packages do not cover, choose Custom on the booking form or message us. We will quote for your event.',
       },
       {
         q: 'Do you offer discounts?',
@@ -59,7 +69,15 @@ const sections = [
     faqs: [
       {
         q: 'How are the photos delivered?',
-        a: 'Every package includes unlimited prints, handed to guests at the booth. All the photos are also shared through the cloud within 24 hours of the event — high resolution, downloadable, and easy to pass on by WhatsApp.',
+        a: 'Every package includes unlimited photo sessions with instant prints handed to guests at the booth. All the photos are also shared through the cloud within 24 hours of the event — high resolution, downloadable, and easy to pass on by WhatsApp.',
+      },
+      {
+        q: 'What size are the prints?',
+        a: 'Silver, Gold, Platinum and Diamond print classic 2x6 photo strips. You can upgrade any of them to postcard-size 6x4 prints, from LKR 6,000. Every wedding package prints 6x4 thank-you cards with your names and date as standard.',
+      },
+      {
+        q: 'How many prints does each guest get?',
+        a: `${printPolicy.summary} ${printPolicy.extra_copies} Guests can step back in for as many sessions as they like.`,
       },
       {
         q: 'Can guests share photos during the event?',
@@ -88,11 +106,11 @@ const sections = [
       },
       {
         q: 'How fast are the prints?',
-        a: 'About six seconds per photo. That keeps the queue moving even at busy moments.',
+        a: 'About 8 to 10 seconds per print. That keeps the queue moving even at busy moments.',
       },
       {
         q: 'What if you run out of paper?',
-        a: 'We bring spare paper to every event. For very high volume — over 200 prints — tell us in advance and we will load extra.',
+        a: 'We will not. Each roll in the printer gives 400 6x4 prints or 800 photo strips, and we carry spare rolls to every event.',
       },
       {
         q: 'Do guests need instructions?',
@@ -113,7 +131,7 @@ const sections = [
       },
       {
         q: 'Do you work with venues and planners?',
-        a: 'We do. If you run a hotel, banquet hall or planning business, get in touch about partnership terms.',
+        a: 'We do. If you run a hotel, banquet hall or planning business, get in touch and we will share our partner terms.',
       },
       {
         q: 'Can you do long-term placements?',

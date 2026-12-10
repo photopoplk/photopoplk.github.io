@@ -25,13 +25,24 @@ const showWhatsApp = hasRealPhone();
 const pageHistory = sections.map((_, i) => i).join(',');
 
 // /book?package=gold → the option that starts with "Gold", e.g. "Gold (3 hrs)".
+// Wedding tiers match "Wedding <name>", and ?package=custom matches "Custom…".
 function packagePrefillMap(field: FormField): Record<string, string> {
   const map: Record<string, string> = {};
-  for (const pkg of config.pricing.packages) {
+  const choices = [
+    ...config.pricing.packages.map((pkg) => ({ id: pkg.id, prefix: pkg.name })),
+    ...(config.weddings?.packages ?? []).map((pkg) => ({
+      id: pkg.id,
+      prefix: `Wedding ${pkg.name}`,
+    })),
+    ...(config.pricing.custom
+      ? [{ id: config.pricing.custom.id, prefix: config.pricing.custom.name }]
+      : []),
+  ];
+  for (const choice of choices) {
     const match = field.options?.find((o) =>
-      o.toLowerCase().startsWith(pkg.name.toLowerCase())
+      o.toLowerCase().startsWith(choice.prefix.toLowerCase())
     );
-    if (match) map[pkg.id] = match;
+    if (match) map[choice.id] = match;
   }
   return map;
 }

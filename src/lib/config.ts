@@ -19,6 +19,23 @@ export interface Package {
   target_audience: string;
   featured: boolean;
   features: string[];
+  /** Wedding packages: the guest band, e.g. "Up to 100 guests". */
+  guests?: string;
+}
+
+/** The "Custom" card on /packages. Never carries a price. */
+export interface CustomPackage {
+  id: string;
+  name: string;
+  tagline: string;
+  description: string;
+  examples: string[];
+  cta: string;
+}
+
+export interface PrintPolicy {
+  summary: string;
+  extra_copies: string;
 }
 
 /** true = included, false = not included, string = short label (e.g. "Optional") */
@@ -37,6 +54,8 @@ export interface Addon {
   description: string;
   price: number;
   per?: string;
+  /** Show the price as "from LKR X" (it varies by package). */
+  from?: boolean;
   icon: string;
 }
 
@@ -146,6 +165,14 @@ export interface SiteConfig {
   pricing: {
     currency: string;
     note: string;
+    print_policy: PrintPolicy;
+    packages: Package[];
+    custom: CustomPackage;
+  };
+  weddings: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
     packages: Package[];
   };
   comparison: ComparisonRow[];

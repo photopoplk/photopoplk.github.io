@@ -14,7 +14,9 @@ const preview = galleryData.items.filter((item) => item.featured).slice(0, 6);
 // instead of presenting them as past work (see "illustrative" in gallery.json).
 const illustrative = galleryData.illustrative === true;
 
-const prices = config.pricing.packages.map((pkg) => pkg.price);
+const prices = [...config.pricing.packages, ...(config.weddings?.packages ?? [])].map(
+  (pkg) => pkg.price
+);
 // Where the site is actually served (see astro.config.mjs).
 const siteUrl = (Astro.site ?? new URL(config.site.url)).href.replace(/\/$/, '');
 
@@ -165,9 +167,13 @@ const localBusiness: Record<string, unknown> = {
         {config.pricing.packages.map((pkg) => <PricingCard pkg={pkg} compact />)}
       </div>
 
-      <div class="mt-10 text-center">
+      <div class="mt-10 flex flex-wrap justify-center gap-3">
         <a href="/packages" class="btn-outline">
           Compare all packages
+          <Icon name="arrow" size={16} />
+        </a>
+        <a href="/packages#weddings" class="btn-outline">
+          Wedding packages
           <Icon name="arrow" size={16} />
         </a>
       </div>

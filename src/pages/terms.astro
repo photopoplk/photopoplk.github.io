@@ -3,7 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { config } from '../lib/config';
 
-const updated = 'April 2026';
+const updated = 'December 2026';
+const printPolicy = config.pricing.print_policy;
 ---
 
 <BaseLayout
@@ -62,6 +63,15 @@ const updated = 'April 2026';
           Support is available by phone or WhatsApp throughout your event.
         </li>
         <li>Digital photos are delivered within 24 hours of the event.</li>
+        <li>
+          Prints: the Silver, Gold, Platinum and Diamond packages print 2x6
+          photo strips, and 6x4 prints when the 6x4 upgrade is booked. Wedding
+          packages print 6x4.
+        </li>
+        <li>
+          {printPolicy.summary} {printPolicy.extra_copies} Our operator may
+          decline repeated reprints of the same photo.
+        </li>
         <li>
           Booked hours run from the agreed start time. Delays caused by the
           venue or event schedule do not extend the booking unless extra hours
