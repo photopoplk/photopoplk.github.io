@@ -39,7 +39,9 @@ const features = compact ? pkg.features.slice(0, 4) : pkg.features;
     <p class="mt-0.5 font-display text-3xl font-medium tracking-tight text-ink">
       {lkr(pkg.price)}
     </p>
-    <p class="mt-1.5 text-sm text-ink-muted">{pkg.duration}</p>
+    <p class="mt-1.5 text-sm text-ink-muted">
+      {pkg.duration}{pkg.guests && <> · {pkg.guests}</>}
+    </p>
   </div>
 
   <ul class="mb-8 flex-1 space-y-3 text-sm text-ink-soft">
