@@ -137,12 +137,14 @@ booking:
           type: radio
           # Pre-selects the package from /book?package=gold links on the pricing cards.
           prefill: package
-          options: ["Not sure yet", "Silver (2 hrs)", "Gold (3 hrs)", "Platinum (4 hrs)", "Diamond (full day)"]
+          # Wedding and Custom options added 2026-12-10 (docs/pricing-changelog.md).
+          # Add them to the Google Form with this exact wording BEFORE publishing.
+          options: ["Not sure yet", "Silver (2 hrs)", "Gold (3 hrs)", "Platinum (4 hrs)", "Diamond (full day)", "Wedding Petite (up to 100 guests)", "Wedding Classic (100 to 200 guests)", "Wedding Grand (200 to 350 guests)", "Wedding Royal (350+ guests)", "Custom package"]
         - entry: "339770413"
           label: "Any add-ons?"
           type: checkbox
           other: true
-          options: ["Custom branding", "Premium backdrop", "Extended hours"]
+          options: ["Custom branding", "Premium backdrop", "Extended hours", "6x4 print upgrade"]
         - entry: "1207296696"
           label: "Anything else we should know?"
           help: "e.g. outdoor venue, specific colours, tight setup window"
@@ -179,9 +181,18 @@ booking:
 # --- Pricing ----------------------------------------------------------------
 # The public site shows "from LKR X" only — never exact totals. This leaves
 # room to negotiate and keeps the cost structure out of competitors' hands.
+#
+# EVERY price change goes in docs/pricing-changelog.md (old value, new value,
+# date, reason). Never put costs, margins, commission or the custom-quote
+# formula in this public repository.
 pricing:
   currency: "LKR"
-  note: "All packages include an on-site operator, setup, teardown and props. Travel outside Colombo is quoted separately."
+  note: "All packages include an on-site operator, setup, teardown and props. Prints are 2x6 photo strips; 6x4 prints are an upgrade. Travel outside Colombo is quoted separately."
+  # Fair use for prints, shown on /packages, /faq and /terms.
+  # PROVISIONAL (2026-12-10) until the owner confirms the numbers.
+  print_policy:
+    summary: "Unlimited photo sessions. Every session prints on the spot: one print for each person in the photo, up to 4 per session."
+    extra_copies: "Extra copies are LKR 150 per strip or LKR 250 per 6x4 print."
   packages:
     - id: "silver"
       name: "Silver"
@@ -193,7 +204,7 @@ pricing:
       features:
         - "Unlimited photo sessions"
         - "On-site PhotoPop operator throughout"
-        - "Unlimited 4x6 prints on the spot"
+        - "Instant 2x6 photo strip for everyone in the shot"
         - "Cloud photo sharing (WhatsApp-friendly)"
         - "Standard white or black backdrop"
         - "Full prop box included"
@@ -234,6 +245,80 @@ pricing:
         - "Complete custom branding suite"
         - "Second crew member to help guests"
 
+  # Shown as a wide card under the four packages. No price on purpose:
+  # custom quotes are worked out privately, never published here.
+  custom:
+    id: "custom"
+    name: "Custom"
+    tagline: "Built around your event"
+    description: "Longer days, multi-day activations, pop-up stalls, trade shows or something we haven't thought of yet. Tell us what you have in mind and we'll put together a quote that fits."
+    examples:
+      - "Events longer than 8 hours or over several days"
+      - "Brand activations, pop-ups and trade shows"
+      - "Mixed strip and 6x4 printing"
+      - "Venues outside Colombo"
+    cta: "Talk to us"
+
+# --- Wedding series -----------------------------------------------------------
+# Every wedding package prints 6x4 thank-you cards by default. Tier names and
+# guest bands match the "Roughly how many guests?" answers on the booking form.
+weddings:
+  eyebrow: "Weddings"
+  title: "Wedding packages"
+  subtitle: "Your thank-you card, with every guest's own photo in it. Each print comes out in a 6x4 thank-you frame with your names and date, ready to hand to guests as they leave."
+  packages:
+    - id: "wedding-petite"
+      name: "Petite"
+      price: 39000
+      duration: "3 hours"
+      guests: "Up to 100 guests"
+      tagline: "Intimate weddings and homecomings"
+      target_audience: "Small weddings, engagements, homecomings"
+      featured: false
+      features:
+        - "Unlimited photo sessions"
+        - "On-site PhotoPop operator throughout"
+        - "6x4 thank-you print for everyone in the shot"
+        - "Custom thank-you frame with your names and date"
+        - "Cloud photo sharing within 24 hours (WhatsApp-friendly)"
+        - "Props, standard backdrop, setup & teardown"
+    - id: "wedding-classic"
+      name: "Classic"
+      price: 60000
+      duration: "4 hours"
+      guests: "100 to 200 guests"
+      tagline: "The full reception, covered"
+      target_audience: "Most wedding receptions"
+      featured: false
+      features:
+        - "Everything in Petite"
+        - "Premium backdrop (floral or sequin)"
+        - "Wedding prop set"
+    - id: "wedding-grand"
+      name: "Grand"
+      price: 85000
+      duration: "5 hours"
+      guests: "200 to 350 guests"
+      tagline: "For the big celebration"
+      target_audience: "Large receptions, Poruwa and reception on one day"
+      featured: false
+      features:
+        - "Everything in Classic"
+        - "Second frame design (for example Poruwa and reception)"
+        - "Priority date hold"
+    - id: "wedding-royal"
+      name: "Royal"
+      price: 120000
+      duration: "6 hours"
+      guests: "350+ guests"
+      tagline: "Nothing left out"
+      target_audience: "Grand hotel weddings"
+      featured: false
+      features:
+        - "Everything in Grand"
+        - "Second crew member to keep the queue moving"
+        - "Fully custom backdrop"
+
 # Feature comparison matrix for the /packages table.
 # Values: true, false, or a short string label.
 comparison:
@@ -247,11 +332,16 @@ comparison:
     gold: true
     platinum: true
     diamond: "+ assistant"
-  - feature: "Unlimited instant prints"
+  - feature: "Instant 2x6 photo strips"
     silver: true
     gold: true
     platinum: true
     diamond: true
+  - feature: "6x4 print upgrade"
+    silver: "+ LKR 6,000"
+    gold: "+ LKR 9,000"
+    platinum: "+ LKR 12,000"
+    diamond: "+ LKR 18,000"
   - feature: "Cloud photo sharing (WhatsApp-friendly)"
     silver: true
     gold: true
@@ -292,6 +382,11 @@ addons:
     price: 7500
     per: "per hour"
     icon: "clock"
+  - name: "6x4 Print Upgrade"
+    description: "Swap the photo strips for postcard-size 6x4 prints. Silver +6,000, Gold +9,000, Platinum +12,000, Diamond +18,000. Already included in wedding packages."
+    price: 6000
+    from: true
+    icon: "printer"
 
 # --- Content blocks ---------------------------------------------------------
 how_it_works:

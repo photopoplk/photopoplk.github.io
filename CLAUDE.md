@@ -59,11 +59,22 @@ Astro 7 (static output) + Tailwind 4 (`@tailwindcss/vite`, tokens in
    PhotoPop has **one booth**.
 5. **Facts that must stay consistent everywhere:**
    - Every package includes an on-site PhotoPop operator for the whole event
-     (Diamond adds a second crew member).
-   - Every package includes unlimited prints at the booth **and** cloud photo
-     sharing within **24 hours** (WhatsApp-friendly — don't promise direct
-     WhatsApp delivery).
-   - Prices are shown as "from LKR …" — never exact totals.
+     (Diamond and Wedding Royal add a second crew member).
+   - Every package includes unlimited photo sessions with instant prints at
+     the booth **and** cloud photo sharing within **24 hours**
+     (WhatsApp-friendly — don't promise direct WhatsApp delivery).
+   - Print size: Silver/Gold/Platinum/Diamond print **2x6 photo strips**;
+     6x4 is a paid upgrade (+6,000 / +9,000 / +12,000 / +18,000). Wedding
+     packages (Petite, Classic, Grand, Royal) print **6x4** thank-you cards.
+   - Print fair use (`pricing.print_policy`): one print per person in the
+     photo, up to 4 per session; extra copies have a price. Don't write
+     "unlimited prints" without that context.
+   - Prices are shown as "from LKR …" — never exact totals. Base prices
+     Silver 25,000 / Gold 40,000 / Platinum 60,000 / Diamond 85,000 are fixed;
+     change them only when the owner says so.
+   - The Custom package never shows a price or the quote formula. Costs,
+     margins, planner commission and supplier details stay out of this repo.
+   - Log every price change in `docs/pricing-changelog.md`.
 6. **Gallery photos are AI-made illustrations** until real event photos exist.
    `"illustrative": true` in `gallery.json` keeps them labelled as such; set it
    to `false` only when every gallery photo is from a real PhotoPop event.
