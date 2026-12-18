@@ -2,13 +2,14 @@
 
 Marketing and booking site for PhotoPop — photo booth rental in Colombo, Sri Lanka.
 
-Built from the specification in `../Website_Architecture.md`.
+Live at https://photopoplk.github.io — the `photopop.lk` domain isn't registered yet.
 
 - **Stack:** Astro 7 (static output) + Tailwind CSS 4
 - **Hosting:** GitHub Pages, published by the GitHub Actions pipeline in `.github/workflows/deploy.yml`
 - **Repository:** public — never commit anything you wouldn't print on a flyer
 - **Booking:** embedded Google Form — no server, no secrets, no backend to maintain
 - **Running cost:** the domain only
+- **Agents / contributors:** read [`CLAUDE.md`](CLAUDE.md) first — branch workflow and hard rules
 
 **Launching or updating content? Start with [`docs/LAUNCH_GUIDE.md`](docs/LAUNCH_GUIDE.md)** —
 details, photos and hosting, step by step.
@@ -17,10 +18,10 @@ details, photos and hosting, step by step.
 
 ## Quick start
 
-Needs Node.js 22 or newer.
+Needs Node.js 22.12 or newer (`.nvmrc` pins 22).
 
 ```bash
-npm install
+npm ci
 ```
 
 ```bash
@@ -34,6 +35,8 @@ Then open http://localhost:4321
 | `npm run dev` | Dev server with hot reload |
 | `npm run build` | Production build into `dist/` — what the pipeline runs |
 | `npm run preview` | Serve the built `dist/` locally |
+| `npm run photos:clean` | Strip GPS/camera metadata from photos — run before committing any photo |
+| `npm run form:fields` | Read the live Google Form's questions (needs access to docs.google.com) |
 | `npm run brand` | Regenerate logo, link-preview card and icons from `brand/photopop-logo.png` |
 | `npm run preview:bundle` | Whole site as one shareable file in `preview/` (run `build` first) |
 | `npm run placeholders` | Recreate the pink placeholder photos |
@@ -48,7 +51,7 @@ Then open http://localhost:4321
 | Photos (hero, team, gallery) | `src/assets/photos/` — a `.jpg` beats a `.svg` placeholder of the same name |
 | About-page founders' section | `about` in `config.yaml` — off, with names left blank (the repo is public) |
 | Strip GPS/camera data from photos before committing | `npm run photos:clean` |
-| Gallery order, captions, categories | `src/data/gallery.json` |
+| Gallery order, captions, categories, `illustrative` label | `src/data/gallery.json` |
 | Logo master | `brand/photopop-logo.png` → `npm run brand` |
 | FAQ questions and answers | `src/pages/faq.astro` |
 | Terms / Privacy wording | `src/pages/terms.astro`, `src/pages/privacy.astro` |
@@ -57,20 +60,30 @@ Then open http://localhost:4321
 | Build-and-deploy pipeline | `.github/workflows/deploy.yml` — `develop` builds, `main` publishes |
 | What to photograph | [`docs/IMAGE_SHOT_LIST.md`](docs/IMAGE_SHOT_LIST.md) |
 | Google Form setup | [`docs/GOOGLE_FORM_SETUP.md`](docs/GOOGLE_FORM_SETUP.md) |
+| Rules for agents and contributors | [`CLAUDE.md`](CLAUDE.md) (`AGENTS.md` points to it) |
+
+---
+
+## Branches and publishing
+
+- `develop` is the work branch — the pipeline only **builds** it.
+- `main` is the live site — every push **deploys** to GitHub Pages.
+- Changes go through a pull request into `develop`; the owner publishes by
+  merging `develop` into `main`.
 
 ---
 
 ## Before launch
 
-Values still holding placeholders — each is covered in the launch guide:
+Status of the launch checklist (details in the launch guide):
 
-- [ ] **Phone / WhatsApp** — `+94XXXXXXXXX`. Until it's real, WhatsApp buttons stay hidden and visitors are offered email.
-- [ ] **Email addresses** must receive mail — `hello@` and `bookings@photopop.lk` are linked throughout.
-- [ ] **Social handles** — confirm each account exists, or blank it to hide it.
-- [ ] **Google Form ID** — until set, `/book` shows a WhatsApp/email panel.
-- [ ] **Real photos** — at least the hero.
+- [x] **Phone / WhatsApp** — set in `config.yaml`.
+- [x] **Google Form ID** — set; `entry` IDs and option text in `booking.form_sections` must keep matching the live form.
+- [x] **Analytics** — a GA4 ID is set; clear it to stop the tracking script loading.
+- [ ] **Email addresses** — `config.yaml` currently uses a Gmail address; `hello@`/`bookings@photopop.lk` are still mentioned in the launch guide and only work once the domain and mail are set up.
+- [ ] **Social handles** — all blank, so social links are hidden. Add each handle once the account exists.
+- [ ] **Real photos** — gallery images are AI-made illustrations, labelled as such via `"illustrative": true` in `gallery.json`. Replace with real event photos, then set it to `false`.
 - [ ] **Domain** — register `photopop.lk` and add it as the GitHub Pages custom domain.
-- [ ] **Analytics** (optional) — no tracking script loads until a GA4 ID is set.
 
 ### After your first real events
 
