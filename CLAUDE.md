@@ -60,8 +60,8 @@ Astro 7 (static output) + Tailwind 4 (`@tailwindcss/vite`, tokens in
 5. **Facts that must stay consistent everywhere:**
    - Every package includes an on-site PhotoPop operator for the whole event
      (Diamond and Wedding Royal add a second crew member).
-   - Every package includes unlimited photo sessions with instant prints at
-     the booth **and** cloud photo sharing within **24 hours**
+   - Every event and wedding package includes unlimited photo sessions with
+     instant prints at the booth **and** cloud photo sharing within **24 hours**
      (WhatsApp-friendly — don't promise direct WhatsApp delivery).
    - Print size: Silver/Gold/Platinum/Diamond print **2x6 photo strips**;
      6x4 is a paid upgrade (+6,000 / +9,000 / +12,000 / +18,000). Wedding
@@ -69,6 +69,9 @@ Astro 7 (static output) + Tailwind 4 (`@tailwindcss/vite`, tokens in
    - Print fair use (`pricing.print_policy`): one print per person in the
      photo, up to 4 per session; extra copies have a price. Don't write
      "unlimited prints" without that context.
+   - Digital (added 2026-12-27) has **no prints**: soft copies only, from
+     LKR 15,000 for the first hour, LKR 7,500 each extra hour, minimum 2 hours
+     Friday to Sunday. Never call it an app or a second booth.
    - Prices are shown as "from LKR …" — never exact totals. Base prices
      Silver 25,000 / Gold 40,000 / Platinum 60,000 / Diamond 85,000 are fixed;
      change them only when the owner says so.
