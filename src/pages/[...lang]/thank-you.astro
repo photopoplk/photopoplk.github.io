@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getConfig, whatsappLink, hasRealPhone } from '../../lib/config';
+import { langPaths, localPath, pick, type Lang } from '../../i18n';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const config = getConfig(lang);
+const L = (path: string) => localPath(path, lang);
+const showWhatsApp = hasRealPhone();
+
+const T = pick(lang, {
+  en: {
+    title: 'Thank You',
+    description: 'Your quote request has been received. PhotoPop will be in touch shortly.',
+    h1: 'Thanks for reaching out!',
+    hi: 'Thanks, {name}!',
+    lead: (time: string) =>
+      `Your quote request has landed. We will get back to you ${time} — by WhatsApp or email, whichever you gave us.`,
+    nextTitle: 'What happens next',
+    steps: [
+      'We check your date against the calendar and confirm availability.',
+      'You get a written quote with the package and any add-ons itemised.',
+      'Ask us anything — there is no pressure and no obligation.',
+      'A 50% deposit locks in your date.',
+    ],
+    nudge:
+      'Nothing in your inbox after a few hours? Check your spam folder, then give us a nudge — we would rather hear twice than miss you.',
+    whatsappUs: 'WhatsApp us',
+    meantime: 'In the meantime',
+    gallery: 'Browse the gallery',
+    faq: 'Read the FAQ',
+  },
+  si: {
+    title: 'ස්තුතියි',
+    description: 'ඔබේ මිල ගණන් ඉල්ලීම අපට ලැබුණා. PhotoPop ඉක්මනින්ම ඔබව සම්බන්ධ කරගනීවි.',
+    h1: 'අප හා සම්බන්ධ වුණාට ස්තුතියි!',
+    hi: 'ස්තුතියි, {name}!',
+    lead: (time: string) =>
+      `ඔබේ මිල ගණන් ඉල්ලීම අපට ලැබුණා. ඔබ දුන් WhatsApp අංකයට හෝ ඊමේල් ලිපිනයට අපි ${time} පිළිතුරු දෙනවා.`,
+    nextTitle: 'ඊළඟට සිදු වන්නේ',
+    steps: [
+      'අපි ඔබේ දිනය දින දර්ශනය සමඟ පරීක්ෂා කර එය තිබේදැයි තහවුරු කරනවා.',
+      'පැකේජය සහ අමතර සේවා සියල්ල සඳහන් ලිඛිත මිල ගණනක් ඔබට ලැබෙනවා.',
+      'ඕනෑම දෙයක් අපෙන් අහන්න. කිසිම බලපෑමක් හෝ බැඳීමක් නැහැ.',
+      '50% ක තැන්පතුවකින් ඔබේ දිනය තහවුරු වෙනවා.',
+    ],
+    nudge:
+      'පැය කිහිපයකට පසුවත් පිළිතුරක් නැද්ද? ඔබේ spam ෆෝල්ඩරය බලන්න, ඊට පස්සෙත් නැත්නම් අපට මතක් කරන්න. ඔබව මඟහැරෙනවාට වඩා දෙපාරක් ඇහෙන එක අපට හොඳයි.',
+    whatsappUs: 'WhatsApp කරන්න',
+    meantime: 'මේ අතරතුර',
+    gallery: 'ඡායාරූප බලන්න',
+    faq: 'ප්‍රශ්න කියවන්න',
+  },
+  ta: {
+    title: 'நன்றி',
+    description: 'உங்கள் விலைமதிப்புக் கோரிக்கை கிடைத்தது. PhotoPop விரைவில் உங்களைத் தொடர்புகொள்ளும்.',
+    h1: 'தொடர்புகொண்டதற்கு நன்றி!',
+    hi: 'நன்றி, {name}!',
+    lead: (time: string) =>
+      `உங்கள் விலைமதிப்புக் கோரிக்கை எங்களுக்குக் கிடைத்தது. நீங்கள் தந்த WhatsApp எண் அல்லது மின்னஞ்சல் மூலம் ${time} பதிலளிப்போம்.`,
+    nextTitle: 'அடுத்து என்ன நடக்கும்',
+    steps: [
+      'உங்கள் திகதியை நாட்காட்டியுடன் சரிபார்த்து, கிடைப்பதை உறுதிப்படுத்துவோம்.',
+      'பேக்கேஜ் மற்றும் கூடுதல் சேவைகள் அனைத்தும் குறிப்பிடப்பட்ட எழுத்து மூலமான விலைமதிப்பு கிடைக்கும்.',
+      'எதை வேண்டுமானாலும் கேளுங்கள். எந்த அழுத்தமும் கடப்பாடும் இல்லை.',
+      '50% முற்பணம் உங்கள் திகதியை உறுதிப்படுத்தும்.',
+    ],
+    nudge:
+      'சில மணிநேரங்களுக்குப் பின்னும் பதில் இல்லையா? உங்கள் spam கோப்புறையைப் பாருங்கள், அதிலும் இல்லையென்றால் எங்களுக்கு நினைவூட்டுங்கள். உங்களைத் தவறவிடுவதை விட இரண்டு முறை கேட்பதே எங்களுக்கு நல்லது.',
+    whatsappUs: 'WhatsApp செய்யுங்கள்',
+    meantime: 'இதற்கிடையில்',
+    gallery: 'படங்களைப் பாருங்கள்',
+    faq: 'கேள்விகளைப் படியுங்கள்',
+  },
+});
+const steps = T.steps;
+---
+
+<BaseLayout title={T.title} description={T.description} noindex={true}>
+  <section class="container-page max-w-2xl py-20 text-center">
+    <span
+      class="inline-flex h-20 w-20 items-center justify-center rounded-full bg-green-100 text-green-600"
+    >
+      <Icon name="check-circle" size={44} strokeWidth={1.6} />
+    </span>
+
+    <h1 class="mt-7 text-4xl text-ink" data-thanks data-hi={T.hi}>{T.h1}</h1>
+    <p class="mt-4 text-lg leading-relaxed text-ink-soft">{T.lead(config.contact.response_time)}</p>
+
+    <div class="mt-10 rounded-2xl border border-slate-200 bg-white p-7 text-left">
+      <h2 class="font-display text-lg font-medium text-ink">{T.nextTitle}</h2>
+      <ol class="mt-5 space-y-4">
+        {
+          steps.map((step, i) => (
+            <li class="flex gap-3.5 text-sm leading-relaxed text-ink-soft">
+              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 font-display text-xs font-medium text-white">
+                {i + 1}
+              </span>
+              {step}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="mt-8 rounded-2xl bg-brand-50 p-6">
+      <p class="text-sm leading-relaxed text-ink-soft">{T.nudge}</p>
+      <div class="mt-4 flex flex-col justify-center gap-3 sm:flex-row">
+        {
+          showWhatsApp && (
+            <a href={whatsappLink(config.contact.whatsapp_preset)} target="_blank" rel="noopener" class="btn-accent px-6 py-2.5 text-sm">
+              {T.whatsappUs}
+            </a>
+          )
+        }
+        <a
+          href={`mailto:${config.contact.email}`}
+          class="btn-outline px-6 py-2.5 text-sm"
+        >
+          {config.contact.email}
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-12">
+      <p class="text-sm text-ink-muted">{T.meantime}</p>
+      <div class="mt-4 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href={L('/gallery')} class="btn-outline">{T.gallery}</a>
+        <a href={L('/faq')} class="btn-outline">{T.faq}</a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // The /book form leaves the visitor's first name behind so the heading can
+    // greet them. Without it (storage blocked, or arrived another way), the
+    // generic heading stays.
+    try {
+      const name = sessionStorage.getItem('photopop:first-name');
+      const heading = document.querySelector<HTMLElement>('[data-thanks]');
+      if (name && heading) {
+        heading.textContent = (heading.dataset.hi ?? 'Thanks, {name}!').replace('{name}', name);
+      }
+      sessionStorage.removeItem('photopop:first-name');
+    } catch {
+      /* storage unavailable */
+    }
+  </script>
+</BaseLayout>

@@ -284,7 +284,7 @@ Either way, send a test email to both addresses before launch.
 
 1. **Swap in real photos** — Part 2. The hero photo makes the biggest difference; do that first.
 2. **Add real testimonials** to `testimonials` in `config.yaml`, using the commented example there as a template. Only with the client's permission, and only their real words.
-3. **Fill in `metrics`** with true numbers, then set `launch.pre_launch: false`. The founding-client banner turns into an events counter and the reviews section appears.
+3. **Fill in `metrics`** with true numbers, then set `launch.pre_launch: false`. The "packages starting from" band turns into an events counter and the reviews section appears.
 
 Until then the site deliberately shows neither. Invented reviews are a legal risk, and Google penalises fake ratings in search.
 

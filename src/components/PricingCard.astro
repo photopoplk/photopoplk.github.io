@@ -1,7 +1,12 @@
 ---
 import type { Package } from '../lib/config';
 import { lkr } from '../lib/config';
+import { langFromUrl, localPath } from '../i18n';
+import { ui } from '../i18n/ui';
 import Icon from './Icon.astro';
+
+const lang = langFromUrl(Astro.url);
+const t = ui(lang);
 
 interface Props {
   pkg: Package;
@@ -24,7 +29,7 @@ const features = compact ? pkg.features.slice(0, 4) : pkg.features;
   {
     pkg.featured && (
       <span class="absolute -top-2.5 left-7 rounded-full bg-brand-600 px-3 py-0.5 font-display text-[0.7rem] font-medium tracking-wide text-white">
-        Most popular
+        {t.mostPopular}
       </span>
     )
   }
@@ -35,7 +40,7 @@ const features = compact ? pkg.features.slice(0, 4) : pkg.features;
   {/* "from" sits on its own line so the figure never wraps in a narrow
       column — and the price stays a floor, never an exact total. */}
   <div class="mt-6 mb-6">
-    <p class="text-xs tracking-wide text-ink-muted">from</p>
+    <p class="text-xs tracking-wide text-ink-muted">{t.fromLabel}</p>
     <p class="mt-0.5 font-display text-3xl font-medium tracking-tight text-ink">
       {lkr(pkg.price)}
     </p>
@@ -56,16 +61,16 @@ const features = compact ? pkg.features.slice(0, 4) : pkg.features;
   </ul>
 
   <a
-    href={`/book?package=${pkg.id}`}
+    href={localPath(`/book?package=${pkg.id}`, lang)}
     class:list={[pkg.featured ? 'btn-accent' : 'btn-outline', 'w-full']}
   >
-    Get a Quote
+    {t.getQuote}
   </a>
 
   {
     !compact && (
       <p class="mt-4 text-center text-xs text-ink-muted">
-        Best for: {pkg.target_audience}
+        {t.bestFor} {pkg.target_audience}
       </p>
     )
   }

@@ -1,0 +1,364 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import FaqItem from '../../components/FaqItem.astro';
+import Icon from '../../components/Icon.astro';
+import { getConfig, whatsappLink, hasRealPhone } from '../../lib/config';
+import { langPaths, localPath, pick, type Lang } from '../../i18n';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const config = getConfig(lang);
+const printPolicy = config.pricing.print_policy;
+const showWhatsApp = hasRealPhone();
+
+type Section = { title: string; faqs: { q: string; a: string }[] };
+const qa = (items: [string, string][]) => items.map(([q, a]) => ({ q, a }));
+
+const T = pick(lang, {
+  en: {
+    title: 'Frequently Asked Questions',
+    description:
+      'Answers to common questions about PhotoPop photo booth rental in Sri Lanka — booking, pricing, photo delivery, setup requirements and event-day logistics.',
+    keywords: 'photo booth questions, how does a photo booth work, photo booth rental FAQ Sri Lanka',
+    eyebrow: 'FAQ',
+    h1: 'Frequently asked questions',
+    lead: (email: string) => `Can't find your answer? Email us at ${email} and we will get back to you the same day.`,
+    searchLabel: 'Search questions',
+    searchPlaceholder: "Search — try 'deposit' or 'rain'",
+    empty: 'No questions match that search. Try a different word, or just ask us directly.',
+    one: '1 question matches',
+    many: 'questions match',
+    stuckTitle: 'Still have questions?',
+    stuckLead: 'Ask us anything about your event — we would rather answer twenty questions than have you guess.',
+    whatsapp: 'Message on WhatsApp',
+    email: (email: string) => `Email ${email}`,
+    quote: 'Get a quote',
+    sections: [
+      {
+        title: 'About PhotoPop',
+        faqs: qa([
+          ['What makes PhotoPop different from other booths?', 'We use a professional DSLR camera rather than a webcam or tablet, with proper lighting and a high-speed dye-sublimation printer. The booth is fully automated, so guests take their own photos without waiting in line for a photographer — and a PhotoPop operator stays with it for the whole event.'],
+          ['How long does setup take?', 'We arrive 30 minutes before your start time and have the booth live and tested in about 20 minutes. Teardown takes 15 minutes and happens after your guests are done.'],
+          ['Do you provide support during the event?', 'Yes. Every package includes a PhotoPop operator who sets up, stays with the booth throughout your event to help guests and keep everything running, and packs down afterwards. Diamond and the Royal wedding package add a second crew member.'],
+          ['How much space does the booth need?', 'About 8 feet by 8 feet, including room for guests to stand back. We can work with less — send us your venue dimensions and we will confirm the fit before the day.'],
+        ]),
+      },
+      {
+        title: 'Booking & Pricing',
+        faqs: qa([
+          ['How do I get a quote?', 'Fill in the form on our booking page, or message us directly. We reply within two hours during the day.'],
+          ['What is the lowest price?', 'Packages start from LKR 15,000. That is our Digital package: soft copies only, LKR 15,000 for the first hour and LKR 7,500 for each extra hour, with a 2-hour minimum from Friday to Sunday. Event packages with instant prints start from LKR 25,000, and wedding packages from LKR 39,000.'],
+          ['Is the quoted price final?', 'Yes. Your quote covers the package and any add-ons you have chosen, including setup, teardown and travel within Colombo. Nothing is added afterwards unless you ask for something extra on the day.'],
+          ['Do you have wedding packages?', 'Yes. Petite (up to 100 guests) from LKR 39,000, Classic (100 to 200) from LKR 60,000, Grand (200 to 350) from LKR 85,000 and Royal (350+) from LKR 120,000. Each one prints 6x4 thank-you cards with your names and date. See the Packages page for what each includes.'],
+          ['Can I get a custom package?', 'Yes. For longer or multi-day events, pop-ups, brand activations or anything the packages do not cover, choose Custom on the booking form or message us. We will quote for your event.'],
+          ['Do you offer discounts?', 'We have early-bird rates for off-season dates (January to March, September to October), and corporate bookings are negotiable. Booking three or more events gets you 10% off the package price.'],
+          ['What is your cancellation policy?', 'A 50% deposit confirms your date and is non-refundable. Cancel more than 14 days before the event and the balance is refunded in full. Within 14 days, the balance is also due. See our Terms for the detail.'],
+          ['How far in advance should I book?', 'Four to six weeks is comfortable, and wedding season fills earliest. That said, we often have short-notice dates open — always worth asking.'],
+        ]),
+      },
+      {
+        title: 'Photos & Technology',
+        faqs: qa([
+          ['How are the photos delivered?', 'Every event and wedding package includes unlimited photo sessions with instant prints handed to guests at the booth. The Digital package has no prints. All the photos are also shared through the cloud within 24 hours of the event — high resolution, downloadable, and easy to pass on by WhatsApp.'],
+          ['What size are the prints?', 'Silver, Gold, Platinum and Diamond print classic 2x6 photo strips. You can upgrade any of them to postcard-size 6x4 prints, from LKR 6,000. Every wedding package prints 6x4 thank-you cards with your names and date as standard.'],
+          ['How many prints does each guest get?', `${printPolicy.summary} ${printPolicy.extra_copies} Guests can step back in for as many sessions as they like.`],
+          ['Can guests share photos during the event?', 'Yes. Guests can share their photos as soon as they have them, and the full cloud gallery follows within 24 hours of the event.'],
+          ['What if a photo does not come out well?', 'We will reprint it, no charge. Print quality is checked at setup and monitored through the event.'],
+          ['Can I get all the high-resolution photos?', 'Yes. With every package, the full set of high-resolution photos is shared through the cloud within 24 hours, and you can download all of it.'],
+          ['Can we put our logo on the photos?', 'Yes. A branded overlay is included from Gold upwards, and available as an add-on for Silver. Send us your logo and event colours and we will design it.'],
+        ]),
+      },
+      {
+        title: 'On the Day',
+        faqs: qa([
+          ['What if the weather turns?', 'The booth needs cover. For outdoor venues we agree a sheltered position with you in advance, and if heavy rain arrives we can pause safely and resume.'],
+          ['How fast are the prints?', 'About 8 to 10 seconds per print. That keeps the queue moving even at busy moments.'],
+          ['What if you run out of paper?', 'We will not. Each roll in the printer gives 400 6x4 prints or 800 photo strips, and we carry spare rolls to every event.'],
+          ['Do guests need instructions?', 'Rarely. The touchscreen walks them through it and most people work it out in about 30 seconds. We leave instruction cards at the booth as well.'],
+          ['What power do you need?', 'A standard 13A socket within reach of the booth. We bring our own extension leads and surge protection.'],
+        ]),
+      },
+      {
+        title: 'Venues & Partnerships',
+        faqs: qa([
+          ['Do you travel outside Colombo?', 'Yes, anywhere in Sri Lanka. Travel is quoted separately for destinations like Kandy, Galle and further out.'],
+          ['Do you work with venues and planners?', 'We do. If you run a hotel, banquet hall or planning business, get in touch and we will share our partner terms.'],
+          ['Can you do long-term placements?', 'Yes — shopping centres, showrooms and month-long activations. These are quoted individually, so email us with the dates and location.'],
+          ['Do you cover multiple events on the same day?', 'Sometimes, depending on timings and distance. Ask and we will tell you honestly whether we can do both properly.'],
+        ]),
+      },
+    ] as Section[],
+  },
+  si: {
+    title: 'නිතර අසන ප්‍රශ්න',
+    description:
+      'ශ්‍රී ලංකාවේ PhotoPop ෆොටෝ බූත් කුලියට ගැනීම ගැන නිතර අසන ප්‍රශ්නවලට පිළිතුරු: වෙන්කිරීම්, මිල ගණන්, ඡායාරූප ලබාදීම, සවි කිරීමට අවශ්‍ය දේ සහ උත්සව දිනයේ කටයුතු.',
+    keywords: 'ෆොටෝ බූත් ප්‍රශ්න, ෆොටෝ බූත් කුලියට, photo booth FAQ Sri Lanka',
+    eyebrow: 'ප්‍රශ්න',
+    h1: 'නිතර අසන ප්‍රශ්න',
+    lead: (email: string) => `ඔබේ පිළිතුර හමු නොවුණාද? ${email} වෙත ඊමේල් කරන්න, අපි එදිනම පිළිතුරු දෙනවා.`,
+    searchLabel: 'ප්‍රශ්න සොයන්න',
+    searchPlaceholder: 'සොයන්න — උදා: "තැන්පතු" හෝ "වැස්ස"',
+    empty: 'එම සෙවීමට ගැළපෙන ප්‍රශ්න නැහැ. වෙනත් වචනයක් උත්සාහ කරන්න, නැත්නම් අපෙන් කෙලින්ම අහන්න.',
+    one: 'ගැළපෙන ප්‍රශ්න 1',
+    many: 'ගැළපෙන ප්‍රශ්න',
+    stuckTitle: 'තවත් ප්‍රශ්න තියෙනවාද?',
+    stuckLead: 'ඔබේ උත්සවය ගැන ඕනෑම දෙයක් අහන්න. ඔබ අනුමාන කරනවාට වඩා ප්‍රශ්න විස්සකට උත්තර දෙන්න අපි කැමතියි.',
+    whatsapp: 'WhatsApp පණිවිඩයක් එවන්න',
+    email: (email: string) => `${email} වෙත ඊමේල් කරන්න`,
+    quote: 'මිල ගණනක් ගන්න',
+    sections: [
+      {
+        title: 'PhotoPop ගැන',
+        faqs: qa([
+          ['අනෙක් බූත්වලට වඩා PhotoPop වෙනස් වන්නේ කොහොමද?', 'අපි වෙබ්කැම් එකක් හෝ ටැබ්ලට් එකක් වෙනුවට වෘත්තීය DSLR කැමරාවක්, නිසි ආලෝකය සහ අධිවේගී dye-sublimation ප්‍රින්ටරයක් භාවිත කරනවා. බූත් එක සම්පූර්ණයෙන්ම ස්වයංක්‍රීයයි, ඒ නිසා අමුත්තන්ට ඡායාරූප ශිල්පියෙකු එනකම් පෝළිමේ ඉන්නේ නැතිව තමන්ගේ ඡායාරූප තමන්ම ගන්න පුළුවන්. ඒ වගේම PhotoPop ක්‍රියාකරුවෙක් මුළු උත්සවය පුරාම බූත් එක ළඟ ඉන්නවා.'],
+          ['සවි කිරීමට කොපමණ කාලයක් යනවාද?', 'ඔබේ උත්සවය පටන් ගන්න වෙලාවට විනාඩි 30කට කලින් අපි එනවා, විනාඩි 20ක් පමණ ඇතුළත බූත් එක පරීක්ෂා කර සූදානම් කරනවා. ඉවත් කිරීමට විනාඩි 15ක් යනවා, ඒක කරන්නේ අමුත්තන්ගේ වැඩ ඉවර වුණාට පස්සේ.'],
+          ['උත්සවය අතරතුර සහාය ලැබෙනවාද?', 'ඔව්. සෑම පැකේජයකටම PhotoPop ක්‍රියාකරුවෙක් ඇතුළත්. ඔහු බූත් එක සවි කරලා, මුළු උත්සවය පුරාම අමුත්තන්ට උදව් කරමින් සියල්ල හොඳින් පවත්වාගෙන ගිහින්, අවසානයේ ඉවත් කරනවා. Diamond සහ Royal මංගල පැකේජවලට දෙවන කණ්ඩායම් සාමාජිකයෙක්ද එකතු වෙනවා.'],
+          ['බූත් එකට කොපමණ ඉඩක් අවශ්‍යද?', 'අමුත්තන්ට පසුපසට වී සිටීමට ඉඩත් සමඟ අඩි 8ක් x අඩි 8ක් පමණ. ඊට අඩු ඉඩකත් අපට වැඩ කරන්න පුළුවන්. ඔබේ ස්ථානයේ මිනුම් එවන්න, උත්සව දිනයට කලින් ගැළපේදැයි අපි තහවුරු කරනවා.'],
+        ]),
+      },
+      {
+        title: 'වෙන්කිරීම් සහ මිල ගණන්',
+        faqs: qa([
+          ['මිල ගණනක් ලබාගන්නේ කොහොමද?', 'අපේ වෙන්කිරීමේ පිටුවේ ආකෘතිය පුරවන්න, නැත්නම් අපට කෙලින්ම පණිවිඩයක් එවන්න. දවල් කාලයේදී අපි පැය දෙකක් ඇතුළත පිළිතුරු දෙනවා.'],
+          ['අඩුම මිල කීයද?', 'පැකේජ LKR 15,000 සිට ආරම්භ වෙනවා. ඒ අපේ Digital පැකේජය: සොෆ්ට් කොපි පමණයි, පළමු පැයට LKR 15,000 යි, සෑම අමතර පැයකටම LKR 7,500 යි. සිකුරාදා සිට ඉරිදා දක්වා අවම පැය 2යි. ක්ෂණික ප්‍රින්ට් සහිත උත්සව පැකේජ LKR 25,000 සිට, මංගල පැකේජ LKR 39,000 සිට.'],
+          ['දෙන මිල ගණන අවසාන මිලද?', 'ඔව්. ඔබේ මිල ගණනට පැකේජය සහ ඔබ තෝරාගත් අමතර සේවා, සවි කිරීම, ඉවත් කිරීම සහ කොළඹ ඇතුළත ගමන් වියදම ඇතුළත්. උත්සව දිනයේදී ඔබ අමතර දෙයක් ඉල්ලුවොත් මිසක් පසුව කිසිවක් එකතු වෙන්නේ නැහැ.'],
+          ['මංගල පැකේජ තියෙනවාද?', 'ඔව්. Petite (අමුත්තන් 100 දක්වා) LKR 39,000 සිට, Classic (100–200) LKR 60,000 සිට, Grand (200–350) LKR 85,000 සිට සහ Royal (350+) LKR 120,000 සිට. සෑම එකක්ම ඔබ දෙදෙනාගේ නම් සහ දිනය සහිත 6x4 ස්තුති කාඩ්පත් ප්‍රින්ට් කරනවා. එක් එක් පැකේජයේ ඇති දේ පැකේජ පිටුවේ බලන්න.'],
+          ['මට ගැළපෙන විශේෂ පැකේජයක් ගන්න පුළුවන්ද?', 'ඔව්. දිගු හෝ දින කිහිපයක උත්සව, pop-up කුටි, බ්‍රෑන්ඩ් ප්‍රවර්ධන, හෝ පැකේජවල නැති ඕනෑම දෙයක් සඳහා වෙන්කිරීමේ ආකෘතියේ Custom තෝරන්න, නැත්නම් අපට පණිවිඩයක් එවන්න. ඔබේ උත්සවයට ගැළපෙන මිල ගණනක් අපි දෙනවා.'],
+          ['වට්ටම් තියෙනවාද?', 'අඩු සමයේ දින සඳහා (ජනවාරි සිට මාර්තු, සැප්තැම්බර් සිට ඔක්තෝබර්) කලින් වෙන්කරන අයට විශේෂ මිල ගණන් තියෙනවා. ආයතනික වෙන්කිරීම් ගැන සාකච්ඡා කරන්න පුළුවන්. උත්සව තුනක් හෝ වැඩි ගණනක් වෙන්කළොත් පැකේජ මිලෙන් 10% වට්ටමක් ලැබෙනවා.'],
+          ['අවලංගු කිරීමේ ප්‍රතිපත්තිය කුමක්ද?', '50% ක තැන්පතුවකින් ඔබේ දිනය තහවුරු වෙනවා, එය ආපසු ගෙවන්නේ නැහැ. උත්සවයට දින 14කට වඩා කලින් අවලංගු කළොත් ඉතිරි මුදල සම්පූර්ණයෙන්ම ආපසු ගෙවනවා. දින 14ක් ඇතුළත නම්, ඉතිරි මුදලත් ගෙවිය යුතුයි. වැඩි විස්තර අපේ නියම සහ කොන්දේසිවල ඇත.'],
+          ['කොච්චර කලින් වෙන්කරගන්න ඕනෙද?', 'සති හතරක් හයක් කලින් වෙන්කර ගැනීම පහසුයි, මංගල සමය ඉක්මනින්ම පිරෙනවා. එහෙත් කෙටි දැනුම්දීමකින් වුණත් බොහෝ විට දින තියෙනවා, ඒ නිසා අහලා බලන්න.'],
+        ]),
+      },
+      {
+        title: 'ඡායාරූප සහ තාක්ෂණය',
+        faqs: qa([
+          ['ඡායාරූප ලැබෙන්නේ කොහොමද?', 'සෑම උත්සව සහ මංගල පැකේජයකටම අසීමිත ඡායාරූප සැසි සහ බූත් එක ළඟදීම අමුත්තන්ට දෙන ක්ෂණික ප්‍රින්ට් ඇතුළත්. Digital පැකේජයේ ප්‍රින්ට් නැහැ. ඒ වගේම සියලු ඡායාරූප උත්සවයෙන් පැය 24ක් ඇතුළත Cloud හරහා බෙදාගන්නවා: ඉහළ විභේදනය, බාගත කළ හැකි, WhatsApp මගින් පහසුවෙන් යැවිය හැකි.'],
+          ['ප්‍රින්ට්වල ප්‍රමාණය කොපමණද?', 'Silver, Gold, Platinum සහ Diamond සම්භාව්‍ය 2x6 ෆොටෝ ස්ට්‍රිප් ප්‍රින්ට් කරනවා. ඕනෑම එකක් LKR 6,000 සිට තැපැල්පත් ප්‍රමාණයේ 6x4 ප්‍රින්ට් වලට මාරු කරගන්න පුළුවන්. සෑම මංගල පැකේජයක්ම සාමාන්‍යයෙන්ම ඔබ දෙදෙනාගේ නම් සහ දිනය සහිත 6x4 ස්තුති කාඩ්පත් ප්‍රින්ට් කරනවා.'],
+          ['එක් අමුත්තෙකුට ප්‍රින්ට් කීයක් ලැබෙනවාද?', `${printPolicy.summary} ${printPolicy.extra_copies} අමුත්තන්ට කැමති තරම් වාර ගණනක් නැවත ඡායාරූප ගන්න පුළුවන්.`],
+          ['උත්සවය අතරතුරම අමුත්තන්ට ඡායාරූප බෙදාගන්න පුළුවන්ද?', 'ඔව්. අමුත්තන්ට ඡායාරූප ලැබුණු ගමන්ම ඒවා බෙදාගන්න පුළුවන්, සම්පූර්ණ Cloud ගැලරිය උත්සවයෙන් පැය 24ක් ඇතුළත ලැබෙනවා.'],
+          ['ඡායාරූපයක් හොඳට ආවේ නැත්නම්?', 'අපි එය නොමිලේ නැවත ප්‍රින්ට් කරනවා. ප්‍රින්ට්වල ගුණාත්මකභාවය සවි කරන විටම පරීක්ෂා කර, මුළු උත්සවය පුරාම නිරීක්ෂණය කරනවා.'],
+          ['සියලු ඉහළ විභේදන ඡායාරූප මට ලබාගන්න පුළුවන්ද?', 'ඔව්. සෑම පැකේජයකදීම, සියලු ඉහළ විභේදන ඡායාරූප පැය 24ක් ඇතුළත Cloud හරහා බෙදාගන්නවා, ඔබට ඒ සියල්ලම බාගත කරගන්න පුළුවන්.'],
+          ['අපේ ලාංඡනය ඡායාරූපවලට දාන්න පුළුවන්ද?', 'ඔව්. Gold සිට ඉහළට බ්‍රෑන්ඩ් කළ ෆ්‍රේම් එකක් ඇතුළත්, Silver සඳහා අමතර සේවාවක් ලෙස ලබාගත හැකියි. ඔබේ ලාංඡනය සහ උත්සවයේ වර්ණ එවන්න, අපි එය නිර්මාණය කරනවා.'],
+        ]),
+      },
+      {
+        title: 'උත්සව දිනයේ',
+        faqs: qa([
+          ['කාලගුණය නරක් වුණොත්?', 'බූත් එකට වහලක් අවශ්‍යයි. එළිමහන් ස්ථාන සඳහා ආරක්ෂිත ස්ථානයක් ඔබ සමඟ කලින්ම එකඟ වෙනවා, තද වැස්සක් ආවොත් ආරක්ෂිතව නවත්වලා නැවත පටන් ගන්න පුළුවන්.'],
+          ['ප්‍රින්ට් එන්නේ කොච්චර ඉක්මනින්ද?', 'එක ප්‍රින්ට් එකකට තත්පර 8–10ක් පමණ. ඒ නිසා කාර්යබහුල වෙලාවලත් පෝළිම ඉක්මනින් ඉදිරියට යනවා.'],
+          ['කඩදාසි ඉවර වුණොත්?', 'එහෙම වෙන්නේ නැහැ. ප්‍රින්ටරයේ එක රෝලකින් 6x4 ප්‍රින්ට් 400ක් හෝ ෆොටෝ ස්ට්‍රිප් 800ක් ලැබෙනවා, ඒ වගේම හැම උත්සවයකටම අමතර රෝල් අපි රැගෙන එනවා.'],
+          ['අමුත්තන්ට උපදෙස් අවශ්‍යද?', 'කලාතුරකින්. ටච්ස්ක්‍රීන් එක පියවරෙන් පියවර මඟ පෙන්වනවා, බොහෝ දෙනෙක් තත්පර 30කින් පමණ තේරුම් ගන්නවා. ඒ වගේම බූත් එක ළඟ උපදෙස් කාඩ්පත්ද තියනවා.'],
+          ['ඔබට අවශ්‍ය විදුලි සැපයුම කුමක්ද?', 'බූත් එකට ළඟින් සාමාන්‍ය 13A සොකට් එකක්. දිගු කරන වයර් සහ සර්ජ් ආරක්ෂණය අපිම රැගෙන එනවා.'],
+        ]),
+      },
+      {
+        title: 'ස්ථාන සහ හවුල්කාරිත්ව',
+        faqs: qa([
+          ['කොළඹින් පිටතටත් එනවාද?', 'ඔව්, ශ්‍රී ලංකාවේ ඕනෑම තැනකට. මහනුවර, ගාල්ල සහ ඊටත් ඈත ස්ථාන සඳහා ගමන් වියදම වෙනම ගණනය කෙරේ.'],
+          ['උත්සව ශාලා සහ සංවිධායකයන් සමඟ වැඩ කරනවාද?', 'ඔව්. ඔබ හෝටලයක්, උත්සව ශාලාවක් හෝ උත්සව සංවිධාන ව්‍යාපාරයක් පවත්වාගෙන යනවා නම්, අපව සම්බන්ධ කරගන්න. අපේ හවුල්කරු කොන්දේසි අපි ඔබට ලබා දෙනවා.'],
+          ['දිගු කාලීනව බූත් එක තියන්න පුළුවන්ද?', 'ඔව්: සාප්පු සංකීර්ණ, ප්‍රදර්ශනාගාර සහ මාසයක් පුරා ප්‍රවර්ධන. මේවාට වෙන වෙනම මිල ගණන් දෙන නිසා දින සහ ස්ථානය සමඟ අපට ඊමේල් කරන්න.'],
+          ['එකම දවසේ උත්සව කිහිපයකට එනවාද?', 'සමහර විට, වේලාවන් සහ දුර අනුව. අහන්න, දෙකම නිසි ලෙස කරන්න පුළුවන්ද කියලා අපි අවංකවම කියනවා.'],
+        ]),
+      },
+    ] as Section[],
+  },
+  ta: {
+    title: 'அடிக்கடி கேட்கப்படும் கேள்விகள்',
+    description:
+      'இலங்கையில் PhotoPop போட்டோ பூத் வாடகை பற்றிய பொதுவான கேள்விகளுக்கான பதில்கள்: முன்பதிவு, விலைகள், புகைப்பட விநியோகம், அமைப்புத் தேவைகள் மற்றும் நிகழ்வு நாள் ஏற்பாடுகள்.',
+    keywords: 'போட்டோ பூத் கேள்விகள், போட்டோ பூத் வாடகை, photo booth FAQ Sri Lanka',
+    eyebrow: 'கேள்விகள்',
+    h1: 'அடிக்கடி கேட்கப்படும் கேள்விகள்',
+    lead: (email: string) => `உங்கள் பதில் கிடைக்கவில்லையா? ${email} என்ற முகவரிக்கு மின்னஞ்சல் அனுப்புங்கள், அதே நாளில் பதிலளிப்போம்.`,
+    searchLabel: 'கேள்விகளைத் தேடுங்கள்',
+    searchPlaceholder: 'தேடுங்கள் — உதா: "முற்பணம்" அல்லது "மழை"',
+    empty: 'இந்தத் தேடலுக்குப் பொருந்தும் கேள்விகள் இல்லை. வேறு சொல்லை முயற்சியுங்கள், அல்லது எங்களிடம் நேரடியாகக் கேளுங்கள்.',
+    one: '1 கேள்வி பொருந்துகிறது',
+    many: 'கேள்விகள் பொருந்துகின்றன',
+    stuckTitle: 'இன்னும் கேள்விகள் உள்ளனவா?',
+    stuckLead: 'உங்கள் நிகழ்வைப் பற்றி எதையும் கேளுங்கள். நீங்கள் ஊகிப்பதை விட இருபது கேள்விகளுக்குப் பதிலளிப்பதையே நாங்கள் விரும்புகிறோம்.',
+    whatsapp: 'WhatsApp-இல் செய்தி அனுப்புங்கள்',
+    email: (email: string) => `${email} முகவரிக்கு மின்னஞ்சல்`,
+    quote: 'விலைமதிப்பைப் பெறுங்கள்',
+    sections: [
+      {
+        title: 'PhotoPop பற்றி',
+        faqs: qa([
+          ['மற்ற பூத்களிலிருந்து PhotoPop எப்படி வேறுபடுகிறது?', 'வெப்கேம் அல்லது டேப்லெட்டுக்குப் பதிலாக, தொழில்முறை DSLR கேமரா, சரியான ஒளியமைப்பு மற்றும் அதிவேக dye-sublimation பிரிண்டரைப் பயன்படுத்துகிறோம். பூத் முழுமையாகத் தானியங்கியானது, எனவே புகைப்படக் கலைஞருக்காக வரிசையில் காத்திருக்காமல் விருந்தினர்கள் தங்கள் புகைப்படங்களைத் தாங்களே எடுக்கலாம். அத்துடன் PhotoPop ஆபரேட்டர் ஒருவர் நிகழ்வு முழுவதும் அதனுடன் இருப்பார்.'],
+          ['அமைப்பதற்கு எவ்வளவு நேரம் ஆகும்?', 'உங்கள் நிகழ்வு தொடங்கும் நேரத்திற்கு 30 நிமிடங்கள் முன்னதாக வந்து, சுமார் 20 நிமிடங்களில் பூத்தைச் சோதித்துத் தயார் செய்வோம். அகற்றுவதற்கு 15 நிமிடங்கள் ஆகும், அது விருந்தினர்கள் முடித்த பின்னரே நடக்கும்.'],
+          ['நிகழ்வின்போது உதவி கிடைக்குமா?', 'ஆம். ஒவ்வொரு பேக்கேஜிலும் ஒரு PhotoPop ஆபரேட்டர் அடங்குவார். அவர் பூத்தை அமைத்து, நிகழ்வு முழுவதும் விருந்தினர்களுக்கு உதவி அனைத்தையும் சீராக நடத்தி, பின்னர் அகற்றுவார். Diamond மற்றும் Royal திருமண பேக்கேஜ்களில் இரண்டாவது குழு உறுப்பினரும் இருப்பார்.'],
+          ['பூத்துக்கு எவ்வளவு இடம் தேவை?', 'விருந்தினர்கள் சற்றுப் பின்னால் நிற்கும் இடம் உட்பட சுமார் 8 அடி x 8 அடி. இதைவிடக் குறைந்த இடத்திலும் செயல்பட முடியும். உங்கள் இடத்தின் அளவுகளை அனுப்புங்கள், நிகழ்வு நாளுக்கு முன் பொருந்துமா என உறுதிப்படுத்துவோம்.'],
+        ]),
+      },
+      {
+        title: 'முன்பதிவும் விலைகளும்',
+        faqs: qa([
+          ['விலைமதிப்பை எப்படிப் பெறுவது?', 'எங்கள் முன்பதிவுப் பக்கத்திலுள்ள படிவத்தை நிரப்புங்கள், அல்லது எங்களுக்கு நேரடியாகச் செய்தி அனுப்புங்கள். பகல் நேரத்தில் இரண்டு மணிநேரத்திற்குள் பதிலளிப்போம்.'],
+          ['குறைந்த விலை எவ்வளவு?', 'பேக்கேஜ்கள் LKR 15,000 முதல் தொடங்குகின்றன. அது எங்கள் Digital பேக்கேஜ்: சாஃப்ட் காப்பி மட்டும், முதல் மணிநேரத்திற்கு LKR 15,000, ஒவ்வொரு கூடுதல் மணிநேரத்திற்கும் LKR 7,500. வெள்ளி முதல் ஞாயிறு வரை குறைந்தது 2 மணிநேரம். உடனடி பிரிண்ட் கொண்ட நிகழ்வு பேக்கேஜ்கள் LKR 25,000 முதல், திருமண பேக்கேஜ்கள் LKR 39,000 முதல்.'],
+          ['தரப்படும் விலைமதிப்பே இறுதி விலையா?', 'ஆம். உங்கள் விலைமதிப்பில் பேக்கேஜ், நீங்கள் தெரிவுசெய்த கூடுதல் சேவைகள், அமைப்பு, அகற்றல் மற்றும் கொழும்புக்குள் பயணம் அடங்கும். நிகழ்வு நாளில் நீங்கள் கூடுதலாக ஏதேனும் கேட்டால் தவிர, பின்னர் எதுவும் சேர்க்கப்படாது.'],
+          ['திருமண பேக்கேஜ்கள் உள்ளனவா?', 'ஆம். Petite (100 விருந்தினர்கள் வரை) LKR 39,000 முதல், Classic (100–200) LKR 60,000 முதல், Grand (200–350) LKR 85,000 முதல், Royal (350+) LKR 120,000 முதல். ஒவ்வொன்றும் உங்கள் பெயர்கள் மற்றும் திகதியுடன் 6x4 நன்றி அட்டைகளை பிரிண்ட் செய்கிறது. ஒவ்வொன்றிலும் என்ன அடங்கும் என்பதை பேக்கேஜ்கள் பக்கத்தில் பாருங்கள்.'],
+          ['எனக்கென தனி பேக்கேஜ் பெற முடியுமா?', 'ஆம். நீண்ட அல்லது பல நாள் நிகழ்வுகள், pop-up கடைகள், பிராண்ட் விளம்பர நிகழ்வுகள், அல்லது பேக்கேஜ்களில் இல்லாத எதற்கும், முன்பதிவுப் படிவத்தில் Custom-ஐத் தெரிவுசெய்யுங்கள் அல்லது எங்களுக்குச் செய்தி அனுப்புங்கள். உங்கள் நிகழ்வுக்கான விலைமதிப்பைத் தருவோம்.'],
+          ['தள்ளுபடிகள் உள்ளனவா?', 'குறைந்த பருவ திகதிகளுக்கு (ஜனவரி முதல் மார்ச், செப்டம்பர் முதல் ஒக்டோபர்) முன்கூட்டியே முன்பதிவு செய்பவர்களுக்குச் சிறப்பு விலைகள் உண்டு. நிறுவன முன்பதிவுகளுக்கு விலையைப் பேசித் தீர்மானிக்கலாம். மூன்று அல்லது அதற்கு மேற்பட்ட நிகழ்வுகளை முன்பதிவு செய்தால் பேக்கேஜ் விலையில் 10% தள்ளுபடி.'],
+          ['ரத்துசெய்தல் கொள்கை என்ன?', '50% முற்பணம் உங்கள் திகதியை உறுதிப்படுத்தும், அது திருப்பித் தரப்படாது. நிகழ்வுக்கு 14 நாட்களுக்கு முன்பே ரத்துசெய்தால் மீதித் தொகை முழுமையாகத் திருப்பித் தரப்படும். 14 நாட்களுக்குள் என்றால், மீதித் தொகையும் செலுத்தப்பட வேண்டும். விவரங்களுக்கு எங்கள் விதிமுறைகளைப் பாருங்கள்.'],
+          ['எவ்வளவு காலத்திற்கு முன்பே முன்பதிவு செய்ய வேண்டும்?', 'நான்கு முதல் ஆறு வாரங்களுக்கு முன் வசதியானது, திருமணப் பருவம் முதலில் நிரம்பிவிடும். இருப்பினும் குறுகிய அறிவிப்பிலும் பெரும்பாலும் திகதிகள் கிடைக்கும், எனவே கேட்டுப் பாருங்கள்.'],
+        ]),
+      },
+      {
+        title: 'புகைப்படங்களும் தொழில்நுட்பமும்',
+        faqs: qa([
+          ['புகைப்படங்கள் எப்படிக் கிடைக்கும்?', 'ஒவ்வொரு நிகழ்வு மற்றும் திருமண பேக்கேஜிலும் வரம்பற்ற புகைப்பட அமர்வுகளும், பூத்திலேயே விருந்தினர்களுக்கு வழங்கப்படும் உடனடி பிரிண்டுகளும் அடங்கும். Digital பேக்கேஜில் பிரிண்ட் இல்லை. அத்துடன் அனைத்துப் புகைப்படங்களும் நிகழ்வுக்குப் பின் 24 மணிநேரத்திற்குள் கிளவுட் மூலம் பகிரப்படும்: உயர் தெளிவுத்திறன், பதிவிறக்கக்கூடியவை, WhatsApp மூலம் எளிதாக அனுப்பக்கூடியவை.'],
+          ['பிரிண்டுகளின் அளவு என்ன?', 'Silver, Gold, Platinum மற்றும் Diamond வழக்கமான 2x6 போட்டோ ஸ்ட்ரிப்களை பிரிண்ட் செய்கின்றன. இவற்றில் எதையும் LKR 6,000 முதல் அஞ்சலட்டை அளவிலான 6x4 பிரிண்டுக்கு மேம்படுத்தலாம். ஒவ்வொரு திருமண பேக்கேஜும் வழக்கமாகவே உங்கள் பெயர்கள் மற்றும் திகதியுடன் 6x4 நன்றி அட்டைகளை பிரிண்ட் செய்கிறது.'],
+          ['ஒவ்வொரு விருந்தினருக்கும் எத்தனை பிரிண்டுகள் கிடைக்கும்?', `${printPolicy.summary} ${printPolicy.extra_copies} விருந்தினர்கள் விரும்பிய அளவு அமர்வுகளுக்கு மீண்டும் வரலாம்.`],
+          ['நிகழ்வின்போதே விருந்தினர்கள் புகைப்படங்களைப் பகிர முடியுமா?', 'ஆம். புகைப்படங்கள் கிடைத்தவுடனேயே விருந்தினர்கள் அவற்றைப் பகிரலாம், முழுமையான கிளவுட் தொகுப்பு நிகழ்வுக்குப் பின் 24 மணிநேரத்திற்குள் கிடைக்கும்.'],
+          ['ஒரு புகைப்படம் சரியாக வரவில்லை என்றால்?', 'கட்டணமின்றி மீண்டும் பிரிண்ட் செய்வோம். பிரிண்ட் தரம் அமைக்கும்போதே சோதிக்கப்பட்டு, நிகழ்வு முழுவதும் கண்காணிக்கப்படும்.'],
+          ['அனைத்து உயர் தெளிவுத்திறன் புகைப்படங்களையும் பெற முடியுமா?', 'ஆம். ஒவ்வொரு பேக்கேஜிலும், அனைத்து உயர் தெளிவுத்திறன் புகைப்படங்களும் 24 மணிநேரத்திற்குள் கிளவுட் மூலம் பகிரப்படும், அனைத்தையும் நீங்கள் பதிவிறக்கலாம்.'],
+          ['புகைப்படங்களில் எங்கள் லோகோவைச் சேர்க்க முடியுமா?', 'ஆம். Gold முதல் மேலுள்ள பேக்கேஜ்களில் பிராண்ட் பிரேம் அடங்கும், Silver-க்குக் கூடுதல் சேவையாகக் கிடைக்கும். உங்கள் லோகோவையும் நிகழ்வின் நிறங்களையும் அனுப்புங்கள், நாங்கள் வடிவமைப்போம்.'],
+        ]),
+      },
+      {
+        title: 'நிகழ்வு நாளில்',
+        faqs: qa([
+          ['வானிலை மோசமானால்?', 'பூத்துக்குக் கூரை தேவை. வெளிப்புற இடங்களுக்கு, பாதுகாப்பான இடத்தை உங்களுடன் முன்கூட்டியே ஒப்புக்கொள்வோம். கனமழை வந்தால் பாதுகாப்பாக இடைநிறுத்தி மீண்டும் தொடங்கலாம்.'],
+          ['பிரிண்டுகள் எவ்வளவு விரைவாக வரும்?', 'ஒரு பிரிண்டுக்குச் சுமார் 8 முதல் 10 நொடிகள். இதனால் பரபரப்பான நேரங்களிலும் வரிசை விரைவாக நகரும்.'],
+          ['காகிதம் தீர்ந்துவிட்டால்?', 'அப்படி நடக்காது. பிரிண்டரிலுள்ள ஒவ்வொரு ரோலும் 400 6x4 பிரிண்டுகள் அல்லது 800 போட்டோ ஸ்ட்ரிப்களைத் தரும், ஒவ்வொரு நிகழ்வுக்கும் கூடுதல் ரோல்களைக் கொண்டுவருவோம்.'],
+          ['விருந்தினர்களுக்கு வழிகாட்டுதல் தேவையா?', 'அரிதாகவே. தொடுதிரை படிப்படியாக வழிகாட்டும், பெரும்பாலானோர் சுமார் 30 நொடிகளில் புரிந்துகொள்வார்கள். பூத்தின் அருகே வழிகாட்டி அட்டைகளையும் வைப்போம்.'],
+          ['உங்களுக்கு என்ன மின்சாரம் தேவை?', 'பூத்தின் அருகே ஒரு சாதாரண 13A சாக்கெட். நீட்டிப்பு வயர்களையும் மின் எழுச்சிப் பாதுகாப்பையும் நாங்களே கொண்டுவருவோம்.'],
+        ]),
+      },
+      {
+        title: 'நிகழ்விடங்களும் கூட்டாண்மைகளும்',
+        faqs: qa([
+          ['கொழும்புக்கு வெளியேயும் வருவீர்களா?', 'ஆம், இலங்கையின் எந்த இடத்துக்கும். கண்டி, காலி மற்றும் அதற்கு அப்பாலுள்ள இடங்களுக்குப் பயணச் செலவு தனியாகக் கணக்கிடப்படும்.'],
+          ['நிகழ்விடங்களுடனும் நிகழ்வுத் திட்டமிடுபவர்களுடனும் வேலை செய்கிறீர்களா?', 'ஆம். நீங்கள் ஹோட்டல், விருந்து மண்டபம் அல்லது நிகழ்வுத் திட்டமிடல் வணிகம் நடத்தினால், எங்களைத் தொடர்புகொள்ளுங்கள். எங்கள் கூட்டாளர் நிபந்தனைகளைப் பகிர்வோம்.'],
+          ['நீண்ட காலத்திற்கு பூத்தை வைக்க முடியுமா?', 'ஆம்: வணிக வளாகங்கள், காட்சியறைகள், ஒரு மாத விளம்பர நிகழ்வுகள். இவற்றுக்குத் தனித்தனியாக விலைமதிப்பு தருவதால், திகதிகள் மற்றும் இடத்துடன் எங்களுக்கு மின்னஞ்சல் அனுப்புங்கள்.'],
+          ['ஒரே நாளில் பல நிகழ்வுகளுக்கு வருவீர்களா?', 'சில நேரங்களில், நேரம் மற்றும் தூரத்தைப் பொறுத்து. கேளுங்கள், இரண்டையும் சரியாகச் செய்ய முடியுமா என்று நேர்மையாகச் சொல்வோம்.'],
+        ]),
+      },
+    ] as Section[],
+  },
+});
+
+const sections = T.sections;
+const allFaqs = sections.flatMap((section) => section.faqs);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: allFaqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.q,
+    acceptedAnswer: { '@type': 'Answer', text: faq.a },
+  })),
+};
+---
+
+<BaseLayout title={T.title} description={T.description} keywords={T.keywords} schema={[faqSchema]}>
+  <PageHeader eyebrow={T.eyebrow} title={T.h1} subtitle={T.lead(config.contact.email)}>
+    <div class="mx-auto mt-8 max-w-md">
+      <label for="faq-search" class="sr-only">{T.searchLabel}</label>
+      <div class="relative">
+        <Icon
+          name="search"
+          size={18}
+          class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink-muted"
+        />
+        <input
+          type="search"
+          id="faq-search"
+          placeholder={T.searchPlaceholder}
+          data-one={T.one}
+          data-many={T.many}
+          autocomplete="off"
+          class="w-full rounded-full border border-slate-300 bg-white py-3 pr-4 pl-11 text-sm text-ink placeholder:text-ink-muted focus:border-brand-400 focus:outline-none"
+        />
+      </div>
+    </div>
+  </PageHeader>
+
+  <section class="container-page max-w-3xl py-14">
+    <p class="sr-only" role="status" id="faq-status"></p>
+
+    {
+      sections.map((section) => (
+        <div class="mb-10" data-faq-section>
+          <h2 class="mb-3 font-display text-sm font-medium tracking-[0.14em] text-brand-600 uppercase">
+            {section.title}
+          </h2>
+          <div class="rounded-2xl border border-slate-200 bg-white px-6">
+            {section.faqs.map((faq) => (
+              <FaqItem question={faq.q} searchable={`${faq.q} ${faq.a}`}>
+                {faq.a}
+              </FaqItem>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+
+    <p id="faq-empty" class="hidden py-10 text-center text-ink-muted">{T.empty}</p>
+  </section>
+
+  {/* ------------------------------------------------------------ Still stuck */}
+  <section class="bg-slate-50 py-16">
+    <div class="container-page text-center">
+      <h2 class="text-2xl text-ink sm:text-3xl">{T.stuckTitle}</h2>
+      <p class="mx-auto mt-3 max-w-lg leading-relaxed text-ink-soft">{T.stuckLead}</p>
+      <div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+        {
+          showWhatsApp && (
+            <a href={whatsappLink(config.contact.whatsapp_preset)} target="_blank" rel="noopener" class="btn-accent">
+              {T.whatsapp}
+            </a>
+          )
+        }
+        <a href={`mailto:${config.contact.email}`} class="btn-outline">
+          {T.email(config.contact.email)}
+        </a>
+        <a href={localPath('/book', lang)} class="btn-primary">{T.quote}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const search = document.getElementById('faq-search') as HTMLInputElement | null;
+  const empty = document.getElementById('faq-empty');
+  const status = document.getElementById('faq-status');
+  const sections = document.querySelectorAll<HTMLElement>('[data-faq-section]');
+  const items = document.querySelectorAll<HTMLDetailsElement>('[data-faq]');
+
+  search?.addEventListener('input', () => {
+    const query = search.value.trim().toLowerCase();
+    let matches = 0;
+
+    items.forEach((item) => {
+      const haystack = item.dataset.search ?? '';
+      const hit = query === '' || haystack.includes(query);
+      item.classList.toggle('hidden', !hit);
+      // Open matching answers while searching so the hit is visible.
+      item.open = hit && query.length > 1;
+      if (hit) matches += 1;
+    });
+
+    // Hide a section heading when every question under it is filtered out.
+    sections.forEach((section) => {
+      const visible = section.querySelectorAll('[data-faq]:not(.hidden)').length;
+      section.classList.toggle('hidden', visible === 0);
+    });
+
+    empty?.classList.toggle('hidden', matches > 0);
+    if (status) {
+      status.textContent =
+        query === ''
+          ? ''
+          : matches === 1
+            ? `${search.dataset.one}: "${query}"`
+            : `${matches} ${search.dataset.many}: "${query}"`;
+    }
+  });
+</script>

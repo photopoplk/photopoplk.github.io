@@ -1,6 +1,13 @@
 ---
-import { config, whatsappLink, telLink, hasRealPhone, socialLinks } from '../lib/config';
+import { config, whatsappLink, telLink, hasRealPhone, socialLinks, getConfig } from '../lib/config';
+import { langFromUrl, localPath } from '../i18n';
+import { ui, FLYER_PDF } from '../i18n/ui';
 import Icon from './Icon.astro';
+
+const lang = langFromUrl(Astro.url);
+const t = ui(lang);
+const L = (path: string) => localPath(path, lang);
+const local = getConfig(lang);
 
 const year = new Date().getFullYear();
 const showPhone = hasRealPhone();
@@ -10,27 +17,41 @@ const socials = socialLinks();
 <footer class="mt-24 bg-ink text-white/65">
   <div class="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
     <div>
-      <h2 class="mb-4 font-display text-lg font-medium text-white">Explore</h2>
+      <h2 class="mb-4 font-display text-lg font-medium text-white">{t.footer.explore}</h2>
       <ul class="space-y-2.5 text-sm">
-        <li><a href="/" class="hover:text-white">Home</a></li>
-        <li><a href="/packages" class="hover:text-white">Packages</a></li>
-        <li><a href="/gallery" class="hover:text-white">Gallery</a></li>
-        <li><a href="/book" class="hover:text-white">Get a Quote</a></li>
-        <li><a href="/faq" class="hover:text-white">FAQ</a></li>
+        <li><a href={L('/')} class="hover:text-white">{t.nav.home}</a></li>
+        <li><a href={L('/packages')} class="hover:text-white">{t.nav.packages}</a></li>
+        <li><a href={L('/gallery')} class="hover:text-white">{t.nav.gallery}</a></li>
+        <li><a href={L('/book')} class="hover:text-white">{t.getQuote}</a></li>
+        <li><a href={L('/faq')} class="hover:text-white">{t.nav.faq}</a></li>
+        <li>
+          <a href={FLYER_PDF} download class="inline-flex items-center gap-2 hover:text-white">
+            <Icon name="download" size={16} class="shrink-0 text-brand-400" />
+            {t.downloadFlyer}
+          </a>
+        </li>
       </ul>
     </div>
 
     <div>
-      <h2 class="mb-4 font-display text-lg font-medium text-white">Company</h2>
+      <h2 class="mb-4 font-display text-lg font-medium text-white">{t.footer.company}</h2>
       <ul class="space-y-2.5 text-sm">
-        <li><a href="/about" class="hover:text-white">About PhotoPop</a></li>
-        <li><a href="/terms" class="hover:text-white">Terms &amp; Conditions</a></li>
-        <li><a href="/privacy" class="hover:text-white">Privacy Policy</a></li>
+        <li><a href={L('/about')} class="hover:text-white">{t.footer.about}</a></li>
+        <li>
+          <a href="/terms" hreflang="en" class="hover:text-white">
+            {t.footer.terms}{t.footer.englishOnly}
+          </a>
+        </li>
+        <li>
+          <a href="/privacy" hreflang="en" class="hover:text-white">
+            {t.footer.privacy}{t.footer.englishOnly}
+          </a>
+        </li>
       </ul>
     </div>
 
     <div>
-      <h2 class="mb-4 font-display text-lg font-medium text-white">Contact</h2>
+      <h2 class="mb-4 font-display text-lg font-medium text-white">{t.footer.contact}</h2>
       <ul class="space-y-3 text-sm">
         <li>
           <a href={`mailto:${config.contact.email}`} class="flex items-center gap-2.5 hover:text-white">
@@ -52,20 +73,20 @@ const socials = socialLinks();
           showPhone && (
             <li>
               <a
-                href={whatsappLink()}
+                href={whatsappLink(local.contact.whatsapp_preset)}
                 target="_blank"
                 rel="noopener"
                 class="flex items-center gap-2.5 hover:text-white"
               >
                 <Icon name="phone" size={17} class="shrink-0 text-brand-400" />
-                WhatsApp us
+                {t.footer.whatsapp}
               </a>
             </li>
           )
         }
         <li class="flex items-center gap-2.5">
           <Icon name="map-pin" size={17} class="shrink-0 text-brand-400" />
-          {config.contact.city}, Sri Lanka
+          {t.footer.place(config.contact.city)}
         </li>
       </ul>
     </div>
@@ -74,7 +95,7 @@ const socials = socialLinks();
       {
         socials.length > 0 && (
           <>
-            <h2 class="mb-4 font-display text-lg font-medium text-white">Follow</h2>
+            <h2 class="mb-4 font-display text-lg font-medium text-white">{t.footer.follow}</h2>
             <ul class="mb-6 space-y-2.5 text-sm">
               {socials.map((social) => (
                 <li>
@@ -87,8 +108,8 @@ const socials = socialLinks();
           </>
         )
       }
-      <a href="/book" class="btn-accent w-full px-5 py-2.5 text-sm">
-        Get a Quote
+      <a href={L('/book')} class="btn-accent w-full px-5 py-2.5 text-sm">
+        {t.getQuote}
         <Icon name="arrow" size={16} />
       </a>
     </div>
@@ -98,10 +119,8 @@ const socials = socialLinks();
     <div
       class="container-page flex flex-col items-center justify-between gap-3 py-6 text-xs sm:flex-row"
     >
-      <p>&copy; {year} {config.site.name}. All rights reserved.</p>
-      <p class="text-white/50">
-        Photo booth rental in {config.contact.city}, Sri Lanka.
-      </p>
+      <p>{t.footer.rights(year, config.site.name)}</p>
+      <p class="text-white/50">{t.footer.line(config.contact.city)}</p>
     </div>
   </div>
 </footer>

@@ -1,0 +1,198 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import StatBand from '../../components/StatBand.astro';
+import CtaSection from '../../components/CtaSection.astro';
+import Icon from '../../components/Icon.astro';
+import Photo from '../../components/Photo.astro';
+import { getConfig } from '../../lib/config';
+import { photo, isPlaceholder } from '../../lib/photos';
+import { langPaths, pick, type Lang } from '../../i18n';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const config = getConfig(lang);
+
+const T = pick(lang, {
+  en: {
+    title: 'About Us',
+    description:
+      'PhotoPop is a photo booth rental company based in Colombo, Sri Lanka, bringing professional automated photo booths to weddings, corporate events and celebrations.',
+    keywords: 'about PhotoPop, photo booth company Sri Lanka, photo booth rental Colombo',
+    eyebrow: 'About',
+    h1: 'Capturing moments since 2026',
+    lead: 'We started PhotoPop because events in Colombo deserved better than a webcam in a box.',
+    story: [
+      'Go to enough weddings and receptions in Colombo and you notice the same thing: dinner, dancing, and a lot of guests on their phones. The entertainment that people genuinely remember — the thing they talk about afterwards — is usually missing.',
+      "Photo booths solve that, but only when they're done properly. Too many are a tablet on a stand with a cheap printer, producing photos nobody wants to keep. We wanted the opposite: a real DSLR, proper lighting, and prints that come out fast enough that people queue up for a second turn.",
+      "So we built PhotoPop — a professional, fully automated booth that guests operate themselves, with prints in seconds and every photo delivered digitally within 24 hours. It arrives early, set up by people who know Colombo's venues, and one of us stays with it until the last guest has had their turn.",
+    ],
+    aim: 'Our aim is simple: make your event the one people bring up a year later.',
+    teamEyebrow: 'The team',
+    teamTitle: "Who you'll be dealing with",
+    portraitPlaceholder: (name: string) => `Portrait placeholder for ${name}`,
+    portrait: (name: string) => `Portrait of ${name}`,
+    whyEyebrow: 'Why PhotoPop',
+    whyTitle: 'What makes the difference',
+    valuesEyebrow: 'Our values',
+    valuesTitle: 'How we work',
+    ctaTitle: 'Ready to add PhotoPop to your event?',
+    ctaLead: 'We reply to every enquiry personally — usually within a couple of hours.',
+  },
+  si: {
+    title: 'අප ගැන',
+    description:
+      'PhotoPop යනු කොළඹ පිහිටි ෆොටෝ බූත් කුලියට දෙන ආයතනයක්. මංගල උත්සව, ආයතනික උත්සව සහ සැමරුම් සඳහා වෘත්තීය, ස්වයංක්‍රීය ෆොටෝ බූත් ගෙන එනවා.',
+    keywords: 'PhotoPop ගැන, ෆොටෝ බූත් ආයතනය, photo booth company Sri Lanka',
+    eyebrow: 'අප ගැන',
+    h1: '2026 සිට මතකයන් ග්‍රහණය කරමින්',
+    lead: 'කොළඹ උත්සවවලට පෙට්ටියක තියපු වෙබ්කැම් එකකට වඩා හොඳ දෙයක් ලැබිය යුතුයි කියලා හිතපු නිසා අපි PhotoPop පටන් ගත්තා.',
+    story: [
+      'කොළඹ මංගල උත්සව සහ පිළිගැනීම් කිහිපයකට ගියාම එකම දේ පේනවා: රාත්‍රී භෝජනය, නැටුම්, සහ දුරකථනවලට ඇලී සිටින අමුත්තන් ගොඩක්. මිනිසුන් ඇත්තටම මතක තියාගන්න, පස්සේ කතා කරන විනෝදාස්වාදය බොහෝ විට එතැන නැහැ.',
+      'ෆොටෝ බූත් එකකින් ඒක විසඳෙනවා, නමුත් එය නිසි ලෙස කළොත් පමණයි. බොහොමයක් ලාභ ප්‍රින්ටරයක් එක්ක ස්ටෑන්ඩ් එකක තියපු ටැබ්ලට් එකක් විතරයි, කවුරුත් තියාගන්න කැමති නැති ඡායාරූප. අපට ඕනෑ වුණේ ඊට ප්‍රතිවිරුද්ධ දෙයක්: සැබෑ DSLR කැමරාවක්, නිසි ආලෝකය, සහ මිනිසුන් දෙවැනි වතාවකටත් පෝළිමේ ඉන්න තරම් ඉක්මනින් එන ප්‍රින්ට්.',
+      'ඉතින් අපි PhotoPop හැදුවා: අමුත්තන්ම ක්‍රියාකරවන, සම්පූර්ණයෙන්ම ස්වයංක්‍රීය වෘත්තීය බූත් එකක්. තත්පර කිහිපයකින් ප්‍රින්ට්, පැය 24ක් ඇතුළත සියලු ඡායාරූප ඩිජිටල්ව. කොළඹ උත්සව ශාලා දන්නා අය එය කලින්ම ඇවිත් සවි කරනවා, අන්තිම අමුත්තාගේ වාරය ඉවර වෙනකම් අපෙන් කෙනෙක් එය ළඟ ඉන්නවා.',
+    ],
+    aim: 'අපේ අරමුණ සරලයි: වසරකට පසුවත් මිනිසුන් කතා කරන උත්සවය ඔබේ උත්සවය කරන්න.',
+    teamEyebrow: 'කණ්ඩායම',
+    teamTitle: 'ඔබ කටයුතු කරන්නේ කා සමඟද',
+    portraitPlaceholder: (name: string) => `${name} ගේ ඡායාරූපය සඳහා තැන`,
+    portrait: (name: string) => `${name} ගේ ඡායාරූපය`,
+    whyEyebrow: 'ඇයි PhotoPop',
+    whyTitle: 'වෙනස ඇති කරන දේ',
+    valuesEyebrow: 'අපේ වටිනාකම්',
+    valuesTitle: 'අපි වැඩ කරන ආකාරය',
+    ctaTitle: 'ඔබේ උත්සවයට PhotoPop එකතු කරමුද?',
+    ctaLead: 'සෑම විමසීමකටම අපි පෞද්ගලිකවම පිළිතුරු දෙනවා, සාමාන්‍යයෙන් පැය කිහිපයක් ඇතුළත.',
+  },
+  ta: {
+    title: 'எங்களைப் பற்றி',
+    description:
+      'PhotoPop என்பது கொழும்பைத் தளமாகக் கொண்ட போட்டோ பூத் வாடகை நிறுவனம். திருமணங்கள், நிறுவன நிகழ்வுகள் மற்றும் கொண்டாட்டங்களுக்குத் தொழில்முறை, தானியங்கி போட்டோ பூத்களைக் கொண்டுவருகிறது.',
+    keywords: 'PhotoPop பற்றி, போட்டோ பூத் நிறுவனம், photo booth company Sri Lanka',
+    eyebrow: 'எங்களைப் பற்றி',
+    h1: '2026 முதல் தருணங்களைப் பதிவுசெய்கிறோம்',
+    lead: 'கொழும்பின் நிகழ்வுகளுக்குப் பெட்டியில் வைத்த வெப்கேமை விடச் சிறந்தது வேண்டும் என்பதால் PhotoPop-ஐத் தொடங்கினோம்.',
+    story: [
+      'கொழும்பில் சில திருமணங்களுக்கும் வரவேற்புகளுக்கும் சென்றாலே ஒன்றைக் கவனிப்பீர்கள்: இரவு உணவு, நடனம், தொலைபேசியில் மூழ்கியிருக்கும் பல விருந்தினர்கள். மக்கள் உண்மையில் நினைவில் வைத்துப் பின்னர் பேசும் பொழுதுபோக்கு பெரும்பாலும் அங்கு இருப்பதில்லை.',
+      'போட்டோ பூத் அதைத் தீர்க்கும், ஆனால் முறையாகச் செய்தால் மட்டுமே. பெரும்பாலானவை மலிவான பிரிண்டருடன் ஸ்டாண்டில் வைத்த டேப்லெட் மட்டுமே, யாரும் வைத்துக்கொள்ள விரும்பாத புகைப்படங்கள். எங்களுக்கு அதற்கு நேர்மாறானது வேண்டும்: உண்மையான DSLR கேமரா, சரியான ஒளியமைப்பு, மக்கள் இரண்டாவது முறையும் வரிசையில் நிற்கும் அளவுக்கு விரைவாக வரும் பிரிண்டுகள்.',
+      'எனவே PhotoPop-ஐ உருவாக்கினோம்: விருந்தினர்களே இயக்கும், முழுமையாகத் தானியங்கி தொழில்முறை பூத். சில நொடிகளில் பிரிண்ட், 24 மணிநேரத்திற்குள் அனைத்துப் புகைப்படங்களும் டிஜிட்டலாக. கொழும்பின் நிகழ்விடங்களை அறிந்தவர்கள் முன்கூட்டியே வந்து அமைக்கிறார்கள், கடைசி விருந்தினரின் முறை முடியும் வரை எங்களில் ஒருவர் அதனுடன் இருப்பார்.',
+    ],
+    aim: 'எங்கள் நோக்கம் எளிமையானது: ஒரு வருடம் கழித்தும் மக்கள் பேசும் நிகழ்வாக உங்கள் நிகழ்வை மாற்றுவது.',
+    teamEyebrow: 'குழு',
+    teamTitle: 'நீங்கள் யாருடன் பேசுவீர்கள்',
+    portraitPlaceholder: (name: string) => `${name} அவர்களின் புகைப்படத்திற்கான இடம்`,
+    portrait: (name: string) => `${name} அவர்களின் புகைப்படம்`,
+    whyEyebrow: 'ஏன் PhotoPop',
+    whyTitle: 'வித்தியாசத்தை உருவாக்குபவை',
+    valuesEyebrow: 'எங்கள் மதிப்புகள்',
+    valuesTitle: 'நாங்கள் வேலை செய்யும் விதம்',
+    ctaTitle: 'உங்கள் நிகழ்வில் PhotoPop-ஐச் சேர்க்கத் தயாரா?',
+    ctaLead: 'ஒவ்வொரு விசாரணைக்கும் நாங்களே தனிப்பட்ட முறையில் பதிலளிக்கிறோம், பொதுவாகச் சில மணிநேரங்களுக்குள்.',
+  },
+});
+
+// Team members come from about.team in config.yaml — deliberately not written
+// here. This repository is public, so names in the source would be readable
+// on GitHub even while the section is switched off.
+const team = config.about.team.filter((member) => member.name?.trim());
+const showTeam = config.about.show_team && team.length > 0;
+---
+
+<BaseLayout title={T.title} description={T.description} keywords={T.keywords}>
+  <PageHeader eyebrow={T.eyebrow} title={T.h1} subtitle={T.lead} />
+
+  {/* ---------------------------------------------------------------- Story */}
+  <section class="container-page py-16">
+    <div class="mx-auto max-w-3xl space-y-5 text-lg leading-relaxed text-ink-soft">
+      {T.story.map((paragraph) => <p>{paragraph}</p>)}
+      <p class="font-medium text-ink">{T.aim}</p>
+    </div>
+  </section>
+
+  {/* --------------------------------------------------------------- Founders */}
+  {/* Off until about.show_team is true and about.team has names. While off,
+      no names, roles or portraits reach the built site at all. */}
+  {
+    showTeam && (
+      <section class="bg-slate-50 py-20">
+        <div class="container-page">
+          <div class="mx-auto mb-12 max-w-2xl text-center">
+            <p class="eyebrow mb-3">{T.teamEyebrow}</p>
+            <h2 class="text-3xl text-ink sm:text-4xl">{T.teamTitle}</h2>
+          </div>
+
+          <div class="mx-auto grid max-w-3xl gap-6 sm:grid-cols-2">
+            {team.map((person) => (
+              <article class="card overflow-hidden p-0">
+                <Photo
+                  name={person.photo}
+                  alt={
+                    isPlaceholder(photo(person.photo))
+                      ? T.portraitPlaceholder(person.name)
+                      : T.portrait(person.name)
+                  }
+                  widths={[400, 800]}
+                  sizes="(min-width: 640px) 360px, 92vw"
+                  class="h-64 w-full object-cover object-top"
+                />
+                <div class="p-6">
+                  <h3 class="text-xl text-ink">{person.name}</h3>
+                  <p class="mt-1 text-sm font-semibold text-brand-600">{person.role}</p>
+                  <p class="mt-3 text-sm leading-relaxed text-ink-soft">{person.bio}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {/* ---------------------------------------------------------------- Why us */}
+  <section class="container-page py-20">
+    <div class="mx-auto mb-14 max-w-2xl text-center">
+      <p class="eyebrow mb-3">{T.whyEyebrow}</p>
+      <h2 class="text-3xl text-ink sm:text-4xl">{T.whyTitle}</h2>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        config.why_us.map((item) => (
+          <div class="card-hover">
+            <span class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+              <Icon name="check-circle" size={22} />
+            </span>
+            <h3 class="text-lg text-ink">{item.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-soft">{item.description}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <StatBand />
+
+  {/* ---------------------------------------------------------------- Values */}
+  <section class="container-page py-20">
+    <div class="mx-auto mb-12 max-w-2xl text-center">
+      <p class="eyebrow mb-3">{T.valuesEyebrow}</p>
+      <h2 class="text-3xl text-ink sm:text-4xl">{T.valuesTitle}</h2>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-3">
+      {
+        config.values.map((value) => (
+          <div class="rounded-2xl border-l-4 border-accent-500 bg-slate-50 p-7">
+            <h3 class="text-lg text-ink">{value.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-soft">{value.description}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <CtaSection title={T.ctaTitle} subtitle={T.ctaLead} />
+</BaseLayout>

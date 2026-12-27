@@ -1,5 +1,5 @@
 // @ts-check
-import { readdirSync, readFileSync, statSync, unlinkSync } from 'node:fs';
+import { copyFileSync, existsSync, readdirSync, readFileSync, statSync, unlinkSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
@@ -60,6 +60,28 @@ function stripUnusedOriginals() {
   };
 }
 
+/**
+ * The Sinhala and Tamil home pages build as si.html and ta.html, next to the
+ * si/ and ta/ folders that hold their other pages. GitHub Pages answers /si
+ * with the folder, so each home page is also written as si/index.html — the
+ * address every link uses is /si/ and /ta/.
+ */
+function languageHomes() {
+  return {
+    name: 'photopop:language-homes',
+    hooks: {
+      /** @param {{ dir: URL }} options */
+      'astro:build:done': ({ dir }) => {
+        const out = fileURLToPath(dir);
+        for (const lang of ['si', 'ta']) {
+          const page = join(out, `${lang}.html`);
+          if (existsSync(page)) copyFileSync(page, join(out, lang, 'index.html'));
+        }
+      },
+    },
+  };
+}
+
 // https://astro.build/config
 export default defineConfig({
   // The address the site is served from. The GitHub Actions pipeline sets
@@ -88,8 +110,11 @@ export default defineConfig({
       // /thank-you is noindex and disallowed in robots.txt — listing it in the
       // sitemap too would send search engines contradictory signals.
       filter: (page) => !page.includes('/thank-you'),
+      // The Sinhala and Tamil home pages live at /si/ and /ta/ (see above).
+      serialize: (item) => ({ ...item, url: item.url.replace(/\/(si|ta)$/, '/$1/') }),
     }),
     stripUnusedOriginals(),
+    languageHomes(),
   ],
   vite: {
     plugins: [tailwindcss()],

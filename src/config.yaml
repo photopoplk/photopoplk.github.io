@@ -49,14 +49,13 @@ social:
   linkedin: ""
 
 # --- Launch state -----------------------------------------------------------
-# While pre_launch is true the site shows honest launch messaging instead of
-# event counters, and testimonials/ratings stay hidden. Flip to false and fill
+# While pre_launch is true the site shows honest launch messaging (and the
+# lowest "starting from" price) instead of event counters, and
+# testimonials/ratings stay hidden. Flip to false and fill
 # in `metrics` + `testimonials` once you have real events and real reviews.
 launch:
   pre_launch: true
   launch_label: "Now booking events from January 2027"
-  founding_offer: "Founding-client rates for our first 10 bookings"
-  founding_offer_detail: "Be one of our first events and lock in launch pricing — plus a free custom branded photo overlay."
 
 # Only rendered when launch.pre_launch is false. Keep these truthful.
 metrics:

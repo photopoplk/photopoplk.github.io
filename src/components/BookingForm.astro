@@ -12,12 +12,83 @@
  * visitor sees Google's confirmation message instead.
  */
 import Icon from './Icon.astro';
-import { config, googleFormActionUrl, whatsappLink, hasRealPhone } from '../lib/config';
+import { config, getConfig, googleFormActionUrl, whatsappLink, hasRealPhone } from '../lib/config';
 import type { FormField } from '../lib/config';
+import { langFromUrl, localPath, pick } from '../i18n';
 
+const lang = langFromUrl(Astro.url);
+// Labels come in the page's language; the values sent to Google are always
+// the English options from config.yaml, so the Google Form keeps matching.
+const local = getConfig(lang);
 const action = googleFormActionUrl();
-const sections = config.booking.form_sections ?? [];
+const sections = local.booking.form_sections ?? [];
 const showWhatsApp = hasRealPhone();
+
+const T = pick(lang, {
+  en: {
+    required: 'Fields marked',
+    requiredEnd: 'are required.',
+    other: 'Other…',
+    otherSuffix: 'other',
+    tellMore: 'Tell us more',
+    sendFail: "We couldn't send your request.",
+    sendFailBody: 'Please check your connection and try again — your answers are still here. Or reach us directly:',
+    or: 'or',
+    submit: 'Get my quote',
+    js: {
+      choose: 'Please choose one.',
+      fill: 'Please fill this in.',
+      email: 'Please enter a valid email address, e.g. name@example.com.',
+      tel: 'Please enter a phone number, with the country code.',
+      date: 'Please choose a date from today onwards.',
+      other: 'Please tell us what "Other" means here.',
+      sending: 'Sending…',
+      retry: 'Try again',
+    },
+  },
+  si: {
+    required: '',
+    requiredEnd: 'ලකුණ ඇති කොටස් අනිවාර්යයි.',
+    other: 'වෙනත්…',
+    otherSuffix: 'වෙනත්',
+    tellMore: 'තව විස්තර කියන්න',
+    sendFail: 'ඔබේ ඉල්ලීම යැවීමට නොහැකි වුණා.',
+    sendFailBody: 'කරුණාකර අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න. ඔබේ පිළිතුරු මෙහි එලෙසම තියෙනවා. නැත්නම් අපව කෙලින්ම සම්බන්ධ කරගන්න:',
+    or: 'හෝ',
+    submit: 'මගේ මිල ගණන ලබාගන්න',
+    js: {
+      choose: 'කරුණාකර එකක් තෝරන්න.',
+      fill: 'කරුණාකර මෙය පුරවන්න.',
+      email: 'කරුණාකර නිවැරදි ඊමේල් ලිපිනයක් දෙන්න, උදා: name@example.com.',
+      tel: 'කරුණාකර රටේ කේතයත් සමඟ දුරකථන අංකයක් දෙන්න.',
+      date: 'කරුණාකර අද හෝ ඊට පසු දිනයක් තෝරන්න.',
+      other: 'කරුණාකර "වෙනත්" යනු කුමක්දැයි අපට කියන්න.',
+      sending: 'යවමින්…',
+      retry: 'නැවත උත්සාහ කරන්න',
+    },
+  },
+  ta: {
+    required: '',
+    requiredEnd: 'குறியிட்ட புலங்கள் கட்டாயமானவை.',
+    other: 'மற்றவை…',
+    otherSuffix: 'மற்றவை',
+    tellMore: 'மேலும் சொல்லுங்கள்',
+    sendFail: 'உங்கள் கோரிக்கையை அனுப்ப முடியவில்லை.',
+    sendFailBody: 'இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும். உங்கள் பதில்கள் இங்கேயே உள்ளன. அல்லது எங்களை நேரடியாகத் தொடர்புகொள்ளுங்கள்:',
+    or: 'அல்லது',
+    submit: 'எனது விலைமதிப்பைப் பெறுக',
+    js: {
+      choose: 'தயவுசெய்து ஒன்றைத் தெரிவுசெய்யுங்கள்.',
+      fill: 'தயவுசெய்து இதை நிரப்புங்கள்.',
+      email: 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடுங்கள், உதா: name@example.com.',
+      tel: 'நாட்டுக் குறியீட்டுடன் தொலைபேசி எண்ணை உள்ளிடுங்கள்.',
+      date: 'இன்று அல்லது அதற்குப் பிந்திய திகதியைத் தெரிவுசெய்யுங்கள்.',
+      other: '"மற்றவை" என்பது என்ன என்று சொல்லுங்கள்.',
+      sending: 'அனுப்புகிறது…',
+      retry: 'மீண்டும் முயற்சிக்கவும்',
+    },
+  },
+});
 
 // Google Forms needs to be told which of its sections the visitor "went
 // through". The sections in config.yaml mirror the Google Form's, so this is
@@ -29,6 +100,9 @@ const pageHistory = sections.map((_, i) => i).join(',');
 function packagePrefillMap(field: FormField): Record<string, string> {
   const map: Record<string, string> = {};
   const choices = [
+    ...(config.pricing.digital
+      ? [{ id: config.pricing.digital.id, prefix: config.pricing.digital.name }]
+      : []),
     ...config.pricing.packages.map((pkg) => ({ id: pkg.id, prefix: pkg.name })),
     ...(config.weddings?.packages ?? []).map((pkg) => ({
       id: pkg.id,
@@ -64,6 +138,8 @@ const pillClass =
       method="POST"
       class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-9"
       data-booking-form
+      data-success={localPath('/thank-you', lang)}
+      data-i18n={JSON.stringify(T.js)}
     >
       <input type="hidden" name="pageHistory" value={pageHistory} />
       <input type="hidden" name="fvv" value="1" />
@@ -76,7 +152,7 @@ const pillClass =
       </div>
 
       <p class="text-sm text-ink-muted">
-        Fields marked <span class="text-brand-600">*</span> are required.
+        {T.required} <span class="text-brand-600">*</span> {T.requiredEnd}
       </p>
 
       {sections.map((section, si) => (
@@ -131,7 +207,7 @@ const pillClass =
                           required={field.type === 'radio' && field.required}
                           class="peer sr-only"
                         />
-                        <span class={pillClass}>{opt}</span>
+                        <span class={pillClass}>{field.option_labels?.[oi] ?? opt}</span>
                       </label>
                     ))}
                     {field.other && (
@@ -144,20 +220,20 @@ const pillClass =
                           class="peer sr-only"
                           data-other-toggle
                         />
-                        <span class={pillClass}>Other…</span>
+                        <span class={pillClass}>{field.other_label ?? T.other}</span>
                       </label>
                     )}
                   </div>
                   {field.other && (
                     <div class="hidden" data-other-box>
                       <label for={`${id(field)}-other`} class="sr-only">
-                        {field.label} — other
+                        {field.label} — {T.otherSuffix}
                       </label>
                       <input
                         type="text"
                         id={`${id(field)}-other`}
                         name={`${name(field)}.other_option_response`}
-                        placeholder="Tell us more"
+                        placeholder={field.other_placeholder ?? T.tellMore}
                         class={inputClass}
                         disabled
                       />
@@ -210,16 +286,15 @@ const pillClass =
         role="alert"
         data-send-error
       >
-        <p class="font-medium">We couldn't send your request.</p>
+        <p class="font-medium">{T.sendFail}</p>
         <p class="mt-1">
-          Please check your connection and try again — your answers are still here.
-          Or reach us directly:{' '}
+          {T.sendFailBody}{' '}
           {showWhatsApp && (
             <>
-              <a href={whatsappLink()} target="_blank" rel="noopener" class="font-semibold underline">
+              <a href={whatsappLink(local.contact.whatsapp_preset)} target="_blank" rel="noopener" class="font-semibold underline">
                 WhatsApp
               </a>{' '}
-              or{' '}
+              {T.or}{' '}
             </>
           )}
           <a href={`mailto:${config.contact.bookings_email}`} class="font-semibold underline">
@@ -232,10 +307,10 @@ const pillClass =
       <div class="mt-9 flex flex-col items-center gap-3 border-t border-slate-200 pt-8 sm:flex-row sm:justify-between">
         <p class="flex items-center gap-2 text-sm text-ink-muted">
           <Icon name="check-circle" size={17} class="text-brand-500" />
-          {config.booking.promise}
+          {local.booking.promise}
         </p>
         <button type="submit" class="btn-accent w-full sm:w-auto" data-submit>
-          <span data-submit-label>Get my quote</span>
+          <span data-submit-label>{T.submit}</span>
         </button>
       </div>
     </form>
@@ -243,17 +318,20 @@ const pillClass =
 }
 
 <script>
-  const SUCCESS_URL = '/thank-you';
   const TIMEOUT_MS = 15000;
+  const formEl = document.querySelector<HTMLFormElement>('[data-booking-form]');
+  // Messages in the page's language, written into the form at build time.
+  const MSG: Record<string, string> = JSON.parse(formEl?.dataset.i18n ?? '{}');
+  const SUCCESS_URL = formEl?.dataset.success ?? '/thank-you';
 
   function messageFor(el: HTMLInputElement | HTMLTextAreaElement): string {
     const v = el.validity;
     if (v.valueMissing) {
-      return el.type === 'radio' ? 'Please choose one.' : 'Please fill this in.';
+      return el.type === 'radio' ? MSG.choose : MSG.fill;
     }
-    if (el.type === 'email') return 'Please enter a valid email address, e.g. name@example.com.';
-    if (el.type === 'tel') return 'Please enter a phone number, with the country code.';
-    if (v.rangeUnderflow) return 'Please choose a date from today onwards.';
+    if (el.type === 'email') return MSG.email;
+    if (el.type === 'tel') return MSG.tel;
+    if (v.rangeUnderflow) return MSG.date;
     return el.validationMessage;
   }
 
@@ -286,7 +364,7 @@ const pillClass =
       const other = field.querySelector<HTMLInputElement>('[data-other-toggle]');
       const otherText = field.querySelector<HTMLInputElement>('[data-other-box] input');
       if (!message && other?.checked && otherText && !otherText.value.trim()) {
-        message = 'Please tell us what "Other" means here.';
+        message = MSG.other;
       }
       setError(field, message);
       if (message && !first) first = field;
@@ -395,7 +473,7 @@ const pillClass =
 
       button.disabled = true;
       button.setAttribute('aria-busy', 'true');
-      label.textContent = 'Sending…';
+      label.textContent = MSG.sending;
 
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -421,7 +499,7 @@ const pillClass =
         sendError.scrollIntoView({ behavior: 'smooth', block: 'center' });
         button.disabled = false;
         button.removeAttribute('aria-busy');
-        label.textContent = 'Try again';
+        label.textContent = MSG.retry;
       } finally {
         clearTimeout(timer);
       }

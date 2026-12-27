@@ -1,0 +1,382 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PricingCard from '../../components/PricingCard.astro';
+import AddonCard from '../../components/AddonCard.astro';
+import FaqItem from '../../components/FaqItem.astro';
+import CtaSection from '../../components/CtaSection.astro';
+import Icon from '../../components/Icon.astro';
+import { getConfig, lowestPrice } from '../../lib/config';
+import type { ComparisonValue } from '../../lib/config';
+import { langPaths, localPath, pick, type Lang } from '../../i18n';
+import { ui, FLYER_PDF } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const config = getConfig(lang);
+const t = ui(lang);
+const L = (path: string) => localPath(path, lang);
+const from = lowestPrice();
+
+const packages = config.pricing.packages;
+const custom = config.pricing.custom;
+const digital = config.pricing.digital;
+const lkr = (n: number) => `LKR ${n.toLocaleString('en-US')}`;
+const weddings = config.weddings;
+const printPolicy = config.pricing.print_policy;
+const columns = ['silver', 'gold', 'platinum', 'diamond'] as const;
+
+const T = pick(lang, {
+  en: {
+    title: 'Photo Booth Packages & Pricing',
+    description:
+      'Photo booth packages for weddings, corporate events and parties in Sri Lanka. Digital soft-copy package from LKR 15,000, event packages from LKR 25,000, wedding packages with 6x4 thank-you prints from LKR 39,000, and custom quotes.',
+    keywords:
+      'photo booth packages Sri Lanka, photo booth pricing Colombo, wedding photo booth prices, corporate photo booth rental',
+    eyebrow: 'Packages',
+    h1: 'Event packages for every celebration',
+    lead: 'A digital package by the hour, four event packages, a wedding series, and a custom quote for anything in between. Setup, teardown and props are always included.',
+    startLabel: 'Starting from',
+    softOnly: 'Soft copies only',
+    compareEyebrow: 'Compare',
+    compareTitle: "What's in each package",
+    caption: 'Feature comparison across the Silver, Gold, Platinum and Diamond packages',
+    feature: 'Feature',
+    addonsEyebrow: 'Add-ons',
+    addonsTitle: 'Make it yours',
+    addonsLead:
+      'Bolt any of these onto any package. Mention them in your quote request and we will price them in.',
+    faqEyebrow: 'Before you ask',
+    faqTitle: 'Quick answers',
+    allFaqs: 'See all FAQs',
+    ctaTitle: 'Not sure which package fits?',
+    ctaLead:
+      'Tell us the date, the venue and roughly how many guests. We will recommend the right tier — and say so if a smaller one will do.',
+    faqs: [
+      ['Can I customise a package?', 'Yes. Every package is a starting point — mix in add-ons, adjust the hours, or choose Custom and tell us what you need. We will build a quote around it.'],
+      ['What size are the prints?', 'The four event packages print classic 2x6 photo strips. Upgrade to postcard-size 6x4 prints from LKR 6,000. Wedding packages print 6x4 thank-you cards as standard.'],
+      ['How many prints do guests get?', `${printPolicy.summary} ${printPolicy.extra_copies}`],
+      ['Do you provide props?', 'A full prop box is included with every package, refreshed regularly. If your event has a theme, tell us and we will match it.'],
+      ['What happens if it rains?', 'The booth is best under cover. For outdoor venues we plan a sheltered spot with you in advance, and can pause safely if the weather turns.'],
+      ['How far in advance should I book?', 'Wedding season fills up first. Four to six weeks ahead is comfortable, but ask us about short-notice dates — we often have them.'],
+    ],
+  },
+  si: {
+    title: 'ෆොටෝ බූත් පැකේජ සහ මිල ගණන්',
+    description:
+      'ශ්‍රී ලංකාවේ මංගල උත්සව, ආයතනික උත්සව සහ සාද සඳහා ෆොටෝ බූත් පැකේජ. සොෆ්ට් කොපි Digital පැකේජය LKR 15,000 සිට, උත්සව පැකේජ LKR 25,000 සිට, 6x4 ස්තුති ප්‍රින්ට් සහිත මංගල පැකේජ LKR 39,000 සිට, සහ ඔබටම සකසන මිල ගණන්.',
+    keywords:
+      'ෆොටෝ බූත් පැකේජ, ෆොටෝ බූත් මිල, මංගල ෆොටෝ බූත් මිල, photo booth packages Sri Lanka, photo booth price Colombo',
+    eyebrow: 'පැකේජ',
+    h1: 'හැම සැමරුමකටම ගැළපෙන පැකේජ',
+    lead: 'පැය අනුව Digital පැකේජයක්, උත්සව පැකේජ හතරක්, මංගල පැකේජ මාලාවක්, සහ ඒ අතර ඕනෑම දෙයකට ඔබටම සකසන මිල ගණනක්. සවි කිරීම, ඉවත් කිරීම සහ ප්‍රොප්ස් හැමවිටම ඇතුළත්.',
+    startLabel: 'ආරම්භක මිල',
+    softOnly: 'සොෆ්ට් කොපි පමණයි',
+    compareEyebrow: 'සසඳන්න',
+    compareTitle: 'එක් එක් පැකේජයේ ඇති දේ',
+    caption: 'Silver, Gold, Platinum සහ Diamond පැකේජවල අඩංගු දේ සසඳා බැලීම',
+    feature: 'විශේෂාංගය',
+    addonsEyebrow: 'අමතර සේවා',
+    addonsTitle: 'ඔබේ රුචියට සකසාගන්න',
+    addonsLead:
+      'මේවායින් ඕනෑම එකක් ඕනෑම පැකේජයකට එකතු කරගන්න. මිල ගණන් ඉල්ලන විට සඳහන් කළොත් අපි ඒවාත් මිලට ඇතුළත් කරනවා.',
+    faqEyebrow: 'ඔබ අහන්න කලින්',
+    faqTitle: 'ඉක්මන් පිළිතුරු',
+    allFaqs: 'සියලු ප්‍රශ්න බලන්න',
+    ctaTitle: 'කුමන පැකේජය ගැළපේදැයි විශ්වාස නැද්ද?',
+    ctaLead:
+      'දිනය, ස්ථානය සහ අමුත්තන් කී දෙනෙක් විතර එනවාද කියලා අපට කියන්න. සුදුසුම පැකේජය අපි යෝජනා කරනවා. ඊට අඩු එකක් ප්‍රමාණවත් නම්, ඒකත් අවංකවම කියනවා.',
+    faqs: [
+      ['පැකේජයක් මගේ අවශ්‍යතාවයට වෙනස් කරගන්න පුළුවන්ද?', 'ඔව්. සෑම පැකේජයක්ම ආරම්භක පදනමක් පමණයි. අමතර සේවා එකතු කරගන්න, පැය ගණන වෙනස් කරගන්න, නැත්නම් Custom තෝරලා ඔබට අවශ්‍ය දේ කියන්න. ඊට අනුව අපි මිල ගණනක් සකස් කරනවා.'],
+      ['ප්‍රින්ට්වල ප්‍රමාණය කොපමණද?', 'උත්සව පැකේජ හතරම සම්භාව්‍ය 2x6 ෆොටෝ ස්ට්‍රිප් ප්‍රින්ට් කරනවා. LKR 6,000 සිට තැපැල්පත් ප්‍රමාණයේ 6x4 ප්‍රින්ට් වලට මාරු කරගන්න පුළුවන්. මංගල පැකේජ සාමාන්‍යයෙන්ම 6x4 ස්තුති කාඩ්පත් ප්‍රින්ට් කරනවා.'],
+      ['අමුත්තන්ට ප්‍රින්ට් කීයක් ලැබෙනවාද?', `${printPolicy.summary} ${printPolicy.extra_copies}`],
+      ['ප්‍රොප්ස් ලබා දෙනවාද?', 'නිතර අලුත් කරන සම්පූර්ණ ප්‍රොප්ස් පෙට්ටියක් සෑම පැකේජයකටම ඇතුළත්. ඔබේ උත්සවයට තේමාවක් තියෙනවා නම් කියන්න, අපි ඊට ගැළපෙන්න සකසනවා.'],
+      ['වැස්සොත් මොකද වෙන්නේ?', 'බූත් එක වහලක් යට තිබීම වඩාත් හොඳයි. එළිමහන් ස්ථාන සඳහා ආරක්ෂිත තැනක් ඔබ සමඟ කලින්ම සැලසුම් කරනවා. කාලගුණය නරක් වුණොත් ආරක්ෂිතව නවත්වන්නත් පුළුවන්.'],
+      ['කොච්චර කලින් වෙන්කරගන්න ඕනෙද?', 'මංගල සමය ඉක්මනින්ම පිරෙනවා. සති හතරක් හයක් කලින් වෙන්කර ගැනීම පහසුයි. නමුත් කෙටි දැනුම්දීමකින් එන දින ගැනත් අහන්න, බොහෝ විට ඒවාත් තියෙනවා.'],
+    ],
+  },
+  ta: {
+    title: 'போட்டோ பூத் பேக்கேஜ்களும் விலைகளும்',
+    description:
+      'இலங்கையில் திருமணங்கள், நிறுவன நிகழ்வுகள் மற்றும் விருந்துகளுக்கான போட்டோ பூத் பேக்கேஜ்கள். சாஃப்ட் காப்பி Digital பேக்கேஜ் LKR 15,000 முதல், நிகழ்வு பேக்கேஜ்கள் LKR 25,000 முதல், 6x4 நன்றி பிரிண்டுகளுடன் திருமண பேக்கேஜ்கள் LKR 39,000 முதல், மற்றும் உங்களுக்கான விலைமதிப்புகள்.',
+    keywords:
+      'போட்டோ பூத் பேக்கேஜ், போட்டோ பூத் விலை, திருமண போட்டோ பூத் விலை, photo booth packages Sri Lanka, photo booth price Colombo',
+    eyebrow: 'பேக்கேஜ்கள்',
+    h1: 'ஒவ்வொரு கொண்டாட்டத்திற்கும் ஏற்ற பேக்கேஜ்கள்',
+    lead: 'மணிநேர அடிப்படையிலான Digital பேக்கேஜ், நான்கு நிகழ்வு பேக்கேஜ்கள், திருமண பேக்கேஜ் வரிசை, இவற்றுக்கு இடையிலான எதற்கும் உங்களுக்கான விலைமதிப்பு. அமைப்பு, அகற்றல் மற்றும் ப்ராப்ஸ் எப்போதும் அடங்கும்.',
+    startLabel: 'ஆரம்ப விலை',
+    softOnly: 'சாஃப்ட் காப்பி மட்டும்',
+    compareEyebrow: 'ஒப்பிடுங்கள்',
+    compareTitle: 'ஒவ்வொரு பேக்கேஜிலும் என்ன அடங்கும்',
+    caption: 'Silver, Gold, Platinum மற்றும் Diamond பேக்கேஜ்களின் அம்சங்களின் ஒப்பீடு',
+    feature: 'அம்சம்',
+    addonsEyebrow: 'கூடுதல் சேவைகள்',
+    addonsTitle: 'உங்கள் விருப்பப்படி அமையுங்கள்',
+    addonsLead:
+      'இவற்றில் எதையும் எந்த பேக்கேஜுடனும் சேர்த்துக்கொள்ளலாம். விலைமதிப்புக் கோரிக்கையில் குறிப்பிட்டால் அவற்றையும் விலையில் சேர்ப்போம்.',
+    faqEyebrow: 'நீங்கள் கேட்பதற்கு முன்',
+    faqTitle: 'விரைவான பதில்கள்',
+    allFaqs: 'அனைத்துக் கேள்விகளையும் பாருங்கள்',
+    ctaTitle: 'எந்த பேக்கேஜ் பொருந்தும் என்று தெரியவில்லையா?',
+    ctaLead:
+      'திகதி, இடம், ஏறக்குறைய எத்தனை விருந்தினர்கள் என்று சொல்லுங்கள். சரியான பேக்கேஜைப் பரிந்துரைப்போம். அதைவிடச் சிறியது போதுமென்றால் அதையும் நேர்மையாகச் சொல்வோம்.',
+    faqs: [
+      ['பேக்கேஜை என் தேவைக்கு ஏற்ப மாற்றலாமா?', 'ஆம். ஒவ்வொரு பேக்கேஜும் ஒரு தொடக்கப் புள்ளி மட்டுமே. கூடுதல் சேவைகளைச் சேர்க்கலாம், மணிநேரங்களை மாற்றலாம், அல்லது Custom-ஐத் தெரிவுசெய்து உங்கள் தேவையைச் சொல்லலாம். அதற்கேற்ப விலைமதிப்பைத் தயாரிப்போம்.'],
+      ['பிரிண்டுகளின் அளவு என்ன?', 'நான்கு நிகழ்வு பேக்கேஜ்களும் வழக்கமான 2x6 போட்டோ ஸ்ட்ரிப்களை பிரிண்ட் செய்கின்றன. LKR 6,000 முதல் அஞ்சலட்டை அளவிலான 6x4 பிரிண்டுக்கு மேம்படுத்தலாம். திருமண பேக்கேஜ்கள் வழக்கமாகவே 6x4 நன்றி அட்டைகளை பிரிண்ட் செய்கின்றன.'],
+      ['விருந்தினர்களுக்கு எத்தனை பிரிண்டுகள் கிடைக்கும்?', `${printPolicy.summary} ${printPolicy.extra_copies}`],
+      ['ப்ராப்ஸ் தருகிறீர்களா?', 'தொடர்ந்து புதுப்பிக்கப்படும் முழுமையான ப்ராப்ஸ் பெட்டி ஒவ்வொரு பேக்கேஜிலும் அடங்கும். உங்கள் நிகழ்வுக்கு ஒரு கருப்பொருள் இருந்தால் சொல்லுங்கள், அதற்கேற்ப அமைப்போம்.'],
+      ['மழை பெய்தால் என்ன செய்வது?', 'பூத் கூரையின் கீழ் இருப்பது சிறந்தது. வெளிப்புற இடங்களுக்கு, பாதுகாப்பான இடத்தை உங்களுடன் முன்கூட்டியே திட்டமிடுவோம். வானிலை மோசமானால் பாதுகாப்பாக இடைநிறுத்தவும் முடியும்.'],
+      ['எவ்வளவு காலத்திற்கு முன்பே முன்பதிவு செய்ய வேண்டும்?', 'திருமணப் பருவம் விரைவில் நிரம்பிவிடும். நான்கு முதல் ஆறு வாரங்களுக்கு முன் முன்பதிவு செய்வது வசதியானது. ஆனால் குறுகிய அறிவிப்பிலான திகதிகளைப் பற்றியும் கேளுங்கள், பெரும்பாலும் அவையும் இருக்கும்.'],
+    ],
+  },
+});
+const quickFaqs = T.faqs.map(([q, a]) => ({ q, a }));
+---
+
+<BaseLayout title={T.title} description={T.description} keywords={T.keywords}>
+  <PageHeader eyebrow={T.eyebrow} title={T.h1} subtitle={T.lead}>
+    <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <a
+        href="#digital"
+        class="inline-flex flex-wrap items-baseline justify-center gap-x-2.5 gap-y-1 rounded-2xl border border-brand-200 bg-white px-5 py-3"
+      >
+        <span class="text-sm font-medium text-ink-soft">{T.startLabel}</span>
+        <span class="font-display text-2xl font-medium tracking-tight text-brand-700">{lkr(from)}</span>
+      </a>
+      <a href={FLYER_PDF} download class="btn-outline px-5 py-3 text-sm">
+        <Icon name="download" size={17} />
+        {t.downloadFlyer}
+      </a>
+    </div>
+  </PageHeader>
+
+  {/* ------------------------------------------------------- Pricing cards */}
+  <section class="container-page py-16">
+    {/* Digital: soft copies only, priced by the hour */}
+    <article id="digital" class="mb-6 flex scroll-mt-24 flex-col gap-6 rounded-2xl border border-brand-300 bg-white p-7 lg:flex-row lg:items-center lg:justify-between">
+      <div class="lg:max-w-md">
+        <p class="eyebrow mb-2">{T.softOnly}</p>
+        <h3 class="text-xl text-ink">{digital.name}</h3>
+        <p class="mt-1 text-sm text-ink-muted">{digital.tagline}</p>
+        <p class="mt-4 text-ink">
+          <span class="text-sm text-ink-muted">{t.fromLabel}</span>
+          <span class="text-3xl">{lkr(digital.price)}</span>
+          <span class="text-sm text-ink-muted">· {digital.price_label}</span>
+        </p>
+        <p class="mt-3 text-sm leading-relaxed text-ink-soft">{digital.description}</p>
+      </div>
+      <ul class="space-y-2 text-sm text-ink-soft">
+        {
+          digital.features.map((feature) => (
+            <li class="flex gap-2.5">
+              <Icon name="check" size={16} class="mt-0.5 shrink-0 text-brand-500" strokeWidth={2.2} />
+              <span>{feature}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="shrink-0 space-y-3">
+        <ul class="space-y-1 text-sm text-ink-muted">
+          {digital.rules.map((rule) => <li>{rule}</li>)}
+        </ul>
+        <a href={L(`/book?package=${digital.id}`)} class="btn-outline">
+          {digital.cta}
+          <Icon name="arrow" size={16} />
+        </a>
+      </div>
+    </article>
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {packages.map((pkg) => <PricingCard pkg={pkg} />)}
+    </div>
+
+    {/* Custom: no price, just a way in */}
+    <article class="mt-6 flex flex-col gap-6 rounded-2xl border border-dashed border-brand-300 bg-white p-7 lg:flex-row lg:items-center lg:justify-between">
+      <div class="lg:max-w-xl">
+        <h3 class="text-xl text-ink">{custom.name}</h3>
+        <p class="mt-1 text-sm text-ink-muted">{custom.tagline}</p>
+        <p class="mt-3 text-sm leading-relaxed text-ink-soft">{custom.description}</p>
+      </div>
+      <ul class="space-y-2 text-sm text-ink-soft">
+        {
+          custom.examples.map((example) => (
+            <li class="flex gap-2.5">
+              <Icon name="check" size={16} class="mt-0.5 shrink-0 text-brand-500" strokeWidth={2.2} />
+              <span>{example}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <a href={L(`/book?package=${custom.id}`)} class="btn-outline shrink-0">
+        {custom.cta}
+        <Icon name="arrow" size={16} />
+      </a>
+    </article>
+
+    <p class="mt-8 text-center text-sm text-ink-muted">{config.pricing.note}</p>
+    <p class="mt-2 text-center text-sm text-ink-muted">
+      {printPolicy.summary} {printPolicy.extra_copies}
+    </p>
+  </section>
+
+  {/* -------------------------------------------------------------- Weddings */}
+  <section id="weddings" class="scroll-mt-24 border-t border-slate-100 py-20">
+    <div class="container-page">
+      <div class="mx-auto mb-12 max-w-2xl text-center">
+        <p class="eyebrow mb-3">{weddings.eyebrow}</p>
+        <h2 class="text-3xl text-ink sm:text-4xl">{weddings.title}</h2>
+        <p class="mt-4 leading-relaxed text-ink-soft">{weddings.subtitle}</p>
+      </div>
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {weddings.packages.map((pkg) => <PricingCard pkg={pkg} />)}
+      </div>
+    </div>
+  </section>
+
+  {/* --------------------------------------------------- Comparison matrix */}
+  <section class="bg-slate-50 py-20">
+    <div class="container-page">
+      <div class="mx-auto mb-12 max-w-2xl text-center">
+        <p class="eyebrow mb-3">{T.compareEyebrow}</p>
+        <h2 class="text-3xl text-ink sm:text-4xl">{T.compareTitle}</h2>
+      </div>
+
+      {/* Desktop: comparison table */}
+      <div class="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white lg:block">
+        <table class="w-full border-collapse text-left text-sm">
+          <caption class="sr-only">{T.caption}</caption>
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50">
+              <th scope="col" class="px-6 py-4 font-display text-ink">{T.feature}</th>
+              {
+                packages.map((pkg) => (
+                  <th scope="col" class="px-6 py-4 text-center font-display text-ink">
+                    {pkg.name}
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              config.comparison.map((row) => (
+                <tr class="border-b border-slate-100 last:border-0">
+                  <th scope="row" class="px-6 py-3.5 font-medium text-ink-soft">
+                    {row.feature}
+                  </th>
+                  {columns.map((col) => {
+                    const value: ComparisonValue = row[col];
+                    return (
+                      <td class="px-6 py-3.5 text-center">
+                        {value === true ? (
+                          <>
+                            <Icon
+                              name="check"
+                              size={18}
+                              class="mx-auto text-brand-500"
+                              strokeWidth={2.5}
+                            />
+                            <span class="sr-only">{t.included}</span>
+                          </>
+                        ) : value === false ? (
+                          <>
+                            <span class="text-slate-300" aria-hidden="true">
+                              —
+                            </span>
+                            <span class="sr-only">{t.notIncluded}</span>
+                          </>
+                        ) : (
+                          <span class="text-xs font-semibold text-accent-600">{value}</span>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      {/* Mobile: one card per package instead of a scrolling table */}
+      <div class="space-y-4 lg:hidden">
+        {
+          packages.map((pkg, i) => (
+            <details class="group rounded-2xl border border-slate-200 bg-white" open={i === 1}>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 p-5 font-display font-medium text-ink">
+                <span>
+                  {pkg.name}
+                </span>
+                <Icon
+                  name="chevron"
+                  size={18}
+                  class="shrink-0 text-brand-500 transition-transform group-open:rotate-180"
+                />
+              </summary>
+              <ul class="space-y-2.5 border-t border-slate-100 px-5 py-4 text-sm">
+                {config.comparison.map((row) => {
+                  const value: ComparisonValue = row[columns[i]];
+                  return (
+                    <li class="flex items-start justify-between gap-4">
+                      <span class={value === false ? 'text-slate-400' : 'text-ink-soft'}>
+                        {row.feature}
+                      </span>
+                      <span class="shrink-0">
+                        {value === true ? (
+                          <Icon name="check" size={16} class="text-brand-500" strokeWidth={2.5} />
+                        ) : value === false ? (
+                          <span class="text-slate-300">—</span>
+                        ) : (
+                          <span class="text-xs font-semibold text-accent-600">{value}</span>
+                        )}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* -------------------------------------------------------------- Add-ons */}
+  <section class="container-page py-20">
+    <div class="mx-auto mb-12 max-w-2xl text-center">
+      <p class="eyebrow mb-3">{T.addonsEyebrow}</p>
+      <h2 class="text-3xl text-ink sm:text-4xl">{T.addonsTitle}</h2>
+      <p class="mt-4 leading-relaxed text-ink-soft">{T.addonsLead}</p>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {config.addons.map((addon) => <AddonCard addon={addon} />)}
+    </div>
+  </section>
+
+  {/* ------------------------------------------------------------ Quick FAQ */}
+  <section class="bg-slate-50 py-20">
+    <div class="container-page max-w-3xl">
+      <div class="mb-8 text-center">
+        <p class="eyebrow mb-3">{T.faqEyebrow}</p>
+        <h2 class="text-3xl text-ink sm:text-4xl">{T.faqTitle}</h2>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white px-6">
+        {quickFaqs.map((item) => <FaqItem question={item.q}>{item.a}</FaqItem>)}
+      </div>
+
+      <div class="mt-8 text-center">
+        <a href={L('/faq')} class="btn-outline">
+          {T.allFaqs}
+          <Icon name="arrow" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <CtaSection title={T.ctaTitle} subtitle={T.ctaLead} />
+</BaseLayout>

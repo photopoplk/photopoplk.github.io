@@ -1,22 +1,39 @@
 ---
 import { config } from '../lib/config';
+import { LANGS, LANG_META, TRANSLATED, basePath, langFromUrl, localPath } from '../i18n';
+import { ui } from '../i18n/ui';
 import Icon from './Icon.astro';
 
+const lang = langFromUrl(Astro.url);
+const t = ui(lang);
+const L = (path: string) => localPath(path, lang);
+
 const links = [
-  { href: '/', label: 'Home' },
-  { href: '/packages', label: 'Packages' },
-  { href: '/gallery', label: 'Gallery' },
-  { href: '/about', label: 'About' },
-  { href: '/faq', label: 'FAQ' },
+  { href: '/', label: t.nav.home },
+  { href: '/packages', label: t.nav.packages },
+  { href: '/gallery', label: t.nav.gallery },
+  { href: '/about', label: t.nav.about },
+  { href: '/faq', label: t.nav.faq },
 ];
 
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = basePath(Astro.url);
+// Tamil menu words are long: keep the full menu bar for wider screens only.
+const wide = lang === 'ta';
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+// The same page in each language (Terms and Privacy only exist in English).
+const switcher = LANGS.map((l) => ({
+  lang: l,
+  name: LANG_META[l].name,
+  short: LANG_META[l].short,
+  // Terms and Privacy are English-only: other languages go to their home page.
+  href: TRANSLATED.includes(path) ? localPath(path, l) : localPath('/', l),
+  current: l === lang,
+}));
 ---
 
 <header class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
   <div class="container-page flex h-18 items-center justify-between gap-4 py-3">
-    <a href="/" class="flex shrink-0 items-center" aria-label={`${config.site.name} home`}>
+    <a href={L('/')} class="flex shrink-0 items-center" aria-label={t.homeLabel(config.site.name)}>
       {/* 397x132 transparent file shown 44-48px tall — ~3x density for sharp
           phone screens. Regenerate with `npm run brand`. */}
       <img
@@ -29,14 +46,14 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       />
     </a>
 
-    <nav class="hidden items-center gap-1 lg:flex" aria-label="Main">
+    <nav class:list={['hidden items-center gap-1', wide ? 'xl:flex' : 'lg:flex']} aria-label="Main">
       {
         links.map((link) => (
           <a
-            href={link.href}
+            href={L(link.href)}
             aria-current={isActive(link.href) ? 'page' : undefined}
             class:list={[
-              'rounded-full px-4 py-2 text-sm font-semibold transition-colors',
+              'rounded-full px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors',
               isActive(link.href)
                 ? 'bg-brand-50 text-brand-700'
                 : 'text-ink-soft hover:bg-slate-100 hover:text-ink',
@@ -48,18 +65,58 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       }
     </nav>
 
-    <div class="flex items-center gap-3">
-      <a href="/book" class="btn-accent hidden px-6 py-2.5 text-sm sm:inline-flex">
-        Get a Quote
+    <div class="flex items-center gap-2 sm:gap-3">
+      {/* Language switcher: a plain list of links, so it works without JS. */}
+      <details class="relative" data-lang-menu>
+        <summary
+          class="flex h-11 cursor-pointer list-none items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-ink-soft hover:border-brand-300 hover:text-ink"
+          aria-label={t.language}
+        >
+          <Icon name="language" size={18} />
+          <span>{LANG_META[lang].short}</span>
+        </summary>
+        <ul
+          class="absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
+        >
+          {
+            switcher.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  lang={LANG_META[item.lang].html}
+                  hreflang={LANG_META[item.lang].html}
+                  aria-current={item.current ? 'true' : undefined}
+                  class:list={[
+                    'block px-4 py-2.5 text-sm',
+                    item.current
+                      ? 'bg-brand-50 font-semibold text-brand-700'
+                      : 'text-ink-soft hover:bg-slate-50 hover:text-ink',
+                  ]}
+                >
+                  {item.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+
+      <a href={L('/book')} class="btn-accent hidden px-6 py-2.5 text-sm whitespace-nowrap sm:inline-flex">
+        {t.getQuote}
       </a>
 
       <button
         type="button"
         id="menu-toggle"
-        class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-ink lg:hidden"
+        class:list={[
+          'inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-ink',
+          wide ? 'xl:hidden' : 'lg:hidden',
+        ]}
         aria-expanded="false"
         aria-controls="mobile-menu"
-        aria-label="Open menu"
+        aria-label={t.openMenu}
+        data-open-label={t.openMenu}
+        data-close-label={t.closeMenu}
       >
         <Icon name="menu" size={22} data-menu-open />
         <Icon name="x" size={22} class="hidden" data-menu-close />
@@ -67,12 +124,15 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     </div>
   </div>
 
-  <div id="mobile-menu" class="hidden border-t border-slate-200 bg-white lg:hidden">
+  <div
+    id="mobile-menu"
+    class:list={['hidden border-t border-slate-200 bg-white', wide ? 'xl:hidden' : 'lg:hidden']}
+  >
     <nav class="container-page flex flex-col gap-1 py-4" aria-label="Mobile">
       {
         links.map((link) => (
           <a
-            href={link.href}
+            href={L(link.href)}
             aria-current={isActive(link.href) ? 'page' : undefined}
             class:list={[
               'rounded-xl px-4 py-3 text-base font-semibold',
@@ -85,7 +145,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
           </a>
         ))
       }
-      <a href="/book" class="btn-accent mt-2 w-full">Get a Quote</a>
+      <a href={L('/book')} class="btn-accent mt-2 w-full">{t.getQuote}</a>
     </nav>
   </div>
 </header>
@@ -94,6 +154,12 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   const toggle = document.getElementById('menu-toggle');
   const menu = document.getElementById('mobile-menu');
 
+  // Close the language list when clicking anywhere else.
+  const langMenu = document.querySelector<HTMLDetailsElement>('[data-lang-menu]');
+  document.addEventListener('click', (event) => {
+    if (langMenu?.open && !langMenu.contains(event.target as Node)) langMenu.open = false;
+  });
+
   if (toggle && menu) {
     const openIcon = toggle.querySelector('[data-menu-open]');
     const closeIcon = toggle.querySelector('[data-menu-close]');
@@ -101,7 +167,10 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     toggle.addEventListener('click', () => {
       const isOpen = toggle.getAttribute('aria-expanded') === 'true';
       toggle.setAttribute('aria-expanded', String(!isOpen));
-      toggle.setAttribute('aria-label', isOpen ? 'Open menu' : 'Close menu');
+      toggle.setAttribute(
+        'aria-label',
+        (isOpen ? toggle.dataset.openLabel : toggle.dataset.closeLabel) ?? ''
+      );
       menu.classList.toggle('hidden', isOpen);
       openIcon?.classList.toggle('hidden', !isOpen);
       closeIcon?.classList.toggle('hidden', isOpen);

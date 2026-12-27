@@ -10,6 +10,18 @@ kept privately by the owners, not here.
 
 ---
 
+
+## 2026-12-27 (later) — "Starting from" price, founding offer removed
+
+| Item | Old | New | Why |
+|---|---|---|---|
+| Founding-client offer (`launch.founding_offer`) | "Founding-client rates for our first 10 bookings" band on Home and About | Removed | Owner's decision. |
+| Launch band | Founding offer | "Photo booth packages starting from LKR 15,000" with a link to /packages | A low starting price draws more enquiries. |
+| Home hero, /packages header | — | "Packages starting from LKR 15,000" (the lowest package price, worked out from config.yaml) | Same. |
+| Downloadable price list | — | `public/downloads/PhotoPop-Packages.pdf`, every package on one sheet | Same prices as config.yaml. |
+
+No package price changed.
+
 ## 2026-12-27 — Digital package (soft copies only, by the hour)
 
 Approved by the owner on 27 Dec 2026. Goes live when `develop` is merged into

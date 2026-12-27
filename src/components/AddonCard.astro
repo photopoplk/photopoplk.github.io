@@ -2,6 +2,10 @@
 import type { Addon } from '../lib/config';
 import { lkr } from '../lib/config';
 import Icon from './Icon.astro';
+import { langFromUrl } from '../i18n';
+import { ui } from '../i18n/ui';
+
+const t = ui(langFromUrl(Astro.url));
 
 interface Props {
   addon: Addon;
@@ -19,7 +23,7 @@ const { addon } = Astro.props;
   <h3 class="text-lg text-ink">{addon.name}</h3>
   <p class="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">{addon.description}</p>
   <p class="mt-4 font-display text-base font-bold text-accent-600">
-    {addon.from && <span class="text-sm font-medium text-ink-muted">from </span>}
+    {addon.from && <span class="text-sm font-medium text-ink-muted">{t.fromLabel} </span>}
     {lkr(addon.price)}{' '}
     {addon.per && <span class="text-sm font-medium text-ink-muted">{addon.per}</span>}
   </p>

@@ -75,7 +75,7 @@ Values still holding placeholders — each is covered in the launch guide:
 ### After your first real events
 
 Set `launch.pre_launch: false` and fill in `metrics` and `testimonials`. Until
-then the site shows a founding-client offer instead of event counters, and the
+then the site shows a "packages starting from" band instead of event counters, and the
 testimonial section doesn't render. The spec's sample config pre-filled "50+
 events, 48 five-star reviews" and three named testimonials; publishing those as
 real would be fabricated reviews.
