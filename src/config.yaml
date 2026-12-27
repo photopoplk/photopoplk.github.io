@@ -137,9 +137,9 @@ booking:
           type: radio
           # Pre-selects the package from /book?package=gold links on the pricing cards.
           prefill: package
-          # Wedding and Custom options added 2026-12-10 (docs/pricing-changelog.md).
+          # Wedding and Custom options added 2026-12-10, Digital 2026-12-27 (docs/pricing-changelog.md).
           # Add them to the Google Form with this exact wording BEFORE publishing.
-          options: ["Not sure yet", "Silver (2 hrs)", "Gold (3 hrs)", "Platinum (4 hrs)", "Diamond (full day)", "Wedding Petite (up to 100 guests)", "Wedding Classic (100 to 200 guests)", "Wedding Grand (200 to 350 guests)", "Wedding Royal (350+ guests)", "Custom package"]
+          options: ["Not sure yet", "Digital (by the hour, no prints)", "Silver (2 hrs)", "Gold (3 hrs)", "Platinum (4 hrs)", "Diamond (full day)", "Wedding Petite (up to 100 guests)", "Wedding Classic (100 to 200 guests)", "Wedding Grand (200 to 350 guests)", "Wedding Royal (350+ guests)", "Custom package"]
         - entry: "339770413"
           label: "Any add-ons?"
           type: checkbox
@@ -187,7 +187,7 @@ booking:
 # formula in this public repository.
 pricing:
   currency: "LKR"
-  note: "All packages include an on-site operator, setup, teardown and props. Prints are 2x6 photo strips; 6x4 prints are an upgrade. Travel outside Colombo is quoted separately."
+  note: "All packages include an on-site operator, setup, teardown and props. Event packages print 2x6 photo strips; 6x4 prints are an upgrade. Digital has no prints. Travel outside Colombo is quoted separately."
   # Fair use for prints, shown on /packages, /faq and /terms.
   # PROVISIONAL (2026-12-10) until the owner confirms the numbers.
   print_policy:
@@ -244,6 +244,28 @@ pricing:
         - "Everything in Platinum"
         - "Complete custom branding suite"
         - "Second crew member to help guests"
+
+  # Digital: soft copies only, priced by the hour. Shown as a wide card above
+  # the four event packages. Added 2026-12-27 (docs/pricing-changelog.md).
+  digital:
+    id: "digital"
+    name: "Digital"
+    tagline: "Soft copies only, booked by the hour"
+    price: 15000
+    price_label: "first hour"
+    extra_hour: 7500
+    description: "Professional photos with your event frame, shared in the cloud, without prints. Start with one hour and add as many hours as your event needs."
+    features:
+      - "Professional camera and studio lighting"
+      - "On-site PhotoPop operator throughout"
+      - "Your event frame on every photo"
+      - "Cloud photo sharing within 24 hours (WhatsApp-friendly)"
+      - "Props, setup and teardown included"
+    rules:
+      - "Each extra hour: LKR 7,500"
+      - "Friday to Sunday: minimum 2 hours"
+      - "No prints. Want prints? Choose an event package."
+    cta: "Book Digital"
 
   # Shown as a wide card under the four packages. No price on purpose:
   # custom quotes are worked out privately, never published here.

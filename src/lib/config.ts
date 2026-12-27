@@ -33,6 +33,19 @@ export interface CustomPackage {
   cta: string;
 }
 
+export interface DigitalPackage {
+  id: string;
+  name: string;
+  tagline: string;
+  price: number;
+  price_label: string;
+  extra_hour: number;
+  description: string;
+  features: string[];
+  rules: string[];
+  cta: string;
+}
+
 export interface PrintPolicy {
   summary: string;
   extra_copies: string;
@@ -168,6 +181,7 @@ export interface SiteConfig {
     print_policy: PrintPolicy;
     packages: Package[];
     custom: CustomPackage;
+    digital: DigitalPackage;
   };
   weddings: {
     eyebrow: string;
