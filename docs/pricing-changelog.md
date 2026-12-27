@@ -10,6 +10,24 @@ kept privately by the owners, not here.
 
 ---
 
+## 2026-12-27 — Digital package (soft copies only, by the hour)
+
+Approved by the owner on 27 Dec 2026. Goes live when `develop` is merged into
+`main`, **after** the Google Form has the new package option (see
+`docs/GOOGLE_FORM_SETUP.md`).
+
+| Item | Old | New |
+|---|---|---|
+| Digital package | none | from LKR 15,000 for the first hour |
+| Digital, each extra hour | none | LKR 7,500 |
+| Digital, Friday to Sunday | none | minimum 2 hours |
+| Digital prints | none | no prints (soft copies via cloud sharing within 24 hours) |
+| Booking form package list | Silver first | "Digital (by the hour, no prints)" added after "Not sure yet" |
+
+Event and wedding package prices are unchanged.
+
+---
+
 ## 2026-12-10 — 6x2 strips by default, 6x4 upgrade, wedding series, Custom
 
 Approved by the owner on 10 Dec 2026. Goes live when `develop` is merged into
