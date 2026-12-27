@@ -205,3 +205,65 @@
     @apply text-brand-600 underline underline-offset-2 hover:text-brand-700;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Sinhala and Tamil pages (/si, /ta)
+
+   DM Sans has no Sinhala or Tamil letters, so the browser takes them from
+   Noto Sans Sinhala / Noto Sans Tamil (loaded only on those pages, see
+   SEO.astro) while Latin text such as prices stays in DM Sans. These scripts
+   sit taller and need looser lines; letter-spacing breaks their joined
+   letters, so it is switched off. Unlayered on purpose, so it wins over the
+   Tailwind utilities on the same elements.
+   --------------------------------------------------------------------------- */
+html:lang(si) {
+  --font-display: "DM Sans", "Noto Sans Sinhala", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-body: "DM Sans", "Noto Sans Sinhala", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+
+html:lang(ta) {
+  --font-display: "DM Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-body: "DM Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+
+html:is(:lang(si), :lang(ta)) body {
+  overflow-wrap: break-word;
+}
+
+html:is(:lang(si), :lang(ta)) :is(h1, h2, h3, h4) {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+html:is(:lang(si), :lang(ta)) :is(.eyebrow, [class*="tracking-"]),
+html:is(:lang(si), :lang(ta)) :is(.btn, .btn-primary, .btn-accent, .btn-outline, .btn-ghost-light) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html:is(:lang(si), :lang(ta)) p,
+html:is(:lang(si), :lang(ta)) li {
+  line-height: 1.7;
+}
+
+/* Long Tamil and Sinhala words: keep the big headings inside a phone screen. */
+html:lang(si) .hero-title {
+  font-size: clamp(2.3rem, 7vw, 4.25rem);
+}
+
+html:lang(ta) .hero-title {
+  font-size: clamp(2rem, 6vw, 3.6rem);
+}
+
+html:lang(ta) h1:not(.hero-title) {
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+}
+
+html:lang(ta) h2:is(.text-3xl, .text-2xl) {
+  font-size: clamp(1.45rem, 4vw, 2.1rem);
+}
+
+/* Language menu: no default disclosure triangle. */
+[data-lang-menu] > summary::-webkit-details-marker {
+  display: none;
+}

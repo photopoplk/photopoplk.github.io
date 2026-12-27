@@ -1,0 +1,285 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import FaqItem from '../../components/FaqItem.astro';
+import Icon from '../../components/Icon.astro';
+import BookingForm from '../../components/BookingForm.astro';
+import {
+  getConfig,
+  googleFormUrl,
+  googleFormActionUrl,
+  whatsappLink,
+  hasRealPhone,
+} from '../../lib/config';
+import { langPaths, localPath, pick, type Lang } from '../../i18n';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const config = getConfig(lang);
+
+const hasForm = !!googleFormActionUrl() && (config.booking.form_sections?.length ?? 0) > 0;
+const formUrl = googleFormUrl();
+const showWhatsApp = hasRealPhone();
+
+// Where the site is actually served (see astro.config.mjs).
+const siteUrl = (Astro.site ?? new URL(config.site.url)).href.replace(/\/$/, '');
+
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Photo Booth Rental',
+  serviceType: 'Photo booth rental',
+  provider: {
+    '@type': 'LocalBusiness',
+    name: config.site.name,
+    url: siteUrl,
+    email: config.contact.email,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: config.contact.city,
+      addressRegion: config.contact.region,
+      addressCountry: config.contact.country,
+    },
+  },
+  areaServed: 'LK',
+  availableChannel: {
+    '@type': 'ServiceChannel',
+    serviceUrl: `${siteUrl}${localPath('/book', lang)}`,
+  },
+};
+
+const T = pick(lang, {
+  en: {
+    title: 'Book Your Event',
+    description:
+      'Request a custom photo booth quote for your wedding, corporate event or party in Sri Lanka. Takes two minutes, no commitment, reply within 2 hours.',
+    keywords: 'book photo booth online, photo booth booking Colombo, get photo booth quote Sri Lanka',
+    eyebrow: 'Booking',
+    h1: 'Get your custom quote',
+    lead: 'Tell us about your event in two minutes. We will come back with a tailored quote — no obligation.',
+    fallbackTitle: "Let's talk about your event",
+    fallbackLead: (time: string) =>
+      `Send us your event date, venue and rough guest count and we will come back with a tailored quote ${time}.`,
+    fallbackWhatsapp: 'Message us on WhatsApp',
+    fallbackEmail: 'Email your details',
+    fallbackOwner: 'Site owner: add your Google Form ID to src/config.yaml to replace this panel with the booking form.',
+    trouble: 'Trouble with the form?',
+    openTab: 'Open it in a new tab',
+    talkTitle: 'Prefer to talk?',
+    talkLead: 'Some events are easier to sort out in a conversation. We are happy to do that instead.',
+    whatsappUs: 'WhatsApp us',
+    goodToKnow: 'Good to know',
+    nextTitle: 'What happens next',
+    next: [
+      'We check your date and confirm availability.',
+      'You get a written quote with everything itemised.',
+      "A deposit locks in the date. That's it.",
+    ],
+    faqs: [
+      ['How long until I hear back?', `We reply ${config.contact.response_time} during the day, and first thing the next morning for late-night enquiries.`],
+      ['Am I committing to anything?', 'No. This is a quote request. Nothing is booked until you confirm and pay a deposit.'],
+      ['Can I change the package later?', 'Yes — up to a week before the event. Upgrading is always possible if the date is still free.'],
+      ['What if my date is already taken?', 'We will tell you straight away and suggest the closest alternatives we have open.'],
+    ],
+  },
+  si: {
+    title: 'ඔබේ උත්සවය වෙන්කරගන්න',
+    description:
+      'ශ්‍රී ලංකාවේ ඔබේ මංගල උත්සවයට, ආයතනික උත්සවයට හෝ සාදයට ෆොටෝ බූත් මිල ගණනක් ඉල්ලන්න. විනාඩි දෙකයි, කිසිම බැඳීමක් නැහැ, පැය 2ක් ඇතුළත පිළිතුරු.',
+    keywords: 'ෆොටෝ බූත් වෙන්කරගන්න, ෆොටෝ බූත් මිල ගණන්, photo booth booking Colombo',
+    eyebrow: 'වෙන්කිරීම',
+    h1: 'ඔබේ මිල ගණන ලබාගන්න',
+    lead: 'විනාඩි දෙකකින් ඔබේ උත්සවය ගැන අපට කියන්න. ඔබේ උත්සවයට ගැළපෙන මිල ගණනක් සමඟ අපි ආපසු සම්බන්ධ වෙනවා. කිසිම බැඳීමක් නැහැ.',
+    fallbackTitle: 'ඔබේ උත්සවය ගැන කතා කරමු',
+    fallbackLead: (time: string) =>
+      `ඔබේ උත්සවයේ දිනය, ස්ථානය සහ අමුත්තන් කී දෙනෙක් විතරද කියලා එවන්න. ${time} ඔබට ගැළපෙන මිල ගණනක් එවනවා.`,
+    fallbackWhatsapp: 'WhatsApp පණිවිඩයක් එවන්න',
+    fallbackEmail: 'විස්තර ඊමේල් කරන්න',
+    fallbackOwner: 'Site owner: add your Google Form ID to src/config.yaml to replace this panel with the booking form.',
+    trouble: 'ආකෘතියේ ගැටලුවක්ද?',
+    openTab: 'අලුත් ටැබ් එකක විවෘත කරන්න',
+    talkTitle: 'කතා කරන්න කැමතිද?',
+    talkLead: 'සමහර උත්සව ගැන කතා කරලා තීරණය කරන එක පහසුයි. අපි ඒකට සතුටින් සූදානම්.',
+    whatsappUs: 'WhatsApp කරන්න',
+    goodToKnow: 'දැනගත යුතු දේ',
+    nextTitle: 'ඊළඟට සිදු වන්නේ',
+    next: [
+      'අපි ඔබේ දිනය පරීක්ෂා කර එය තිබේදැයි තහවුරු කරනවා.',
+      'සියලු විස්තර සඳහන් ලිඛිත මිල ගණනක් ඔබට ලැබෙනවා.',
+      'තැන්පතුවක් ගෙවූ විට දිනය තහවුරුයි. එච්චරයි.',
+    ],
+    faqs: [
+      ['පිළිතුරක් ලැබෙන්න කොච්චර වෙලා යනවාද?', `දවල් කාලයේදී අපි ${config.contact.response_time} පිළිතුරු දෙනවා. රාත්‍රී කාලයේ එන විමසීම්වලට පසුදා උදේම පිළිතුරු දෙනවා.`],
+      ['මම යමකට බැඳෙනවාද?', 'නැහැ. මෙය මිල ගණනක් ඉල්ලීමක් පමණයි. ඔබ තහවුරු කර තැන්පතුවක් ගෙවන තුරු කිසිවක් වෙන්කරන්නේ නැහැ.'],
+      ['පසුව පැකේජය වෙනස් කරන්න පුළුවන්ද?', 'ඔව්, උත්සවයට සතියකට කලින් දක්වා. දිනය තවමත් නිදහස් නම්, ඉහළ පැකේජයකට මාරු වීම ඕනෑම වෙලාවක කළ හැකියි.'],
+      ['මගේ දිනය දැනටමත් වෙන්කරලා නම්?', 'අපි ඒ බව වහාම කියලා, අප ළඟ ඇති ළඟම විකල්ප දින යෝජනා කරනවා.'],
+    ],
+  },
+  ta: {
+    title: 'உங்கள் நிகழ்வை முன்பதிவு செய்யுங்கள்',
+    description:
+      'இலங்கையில் உங்கள் திருமணம், நிறுவன நிகழ்வு அல்லது விருந்துக்கு போட்டோ பூத் விலைமதிப்பைக் கோருங்கள். இரண்டு நிமிடங்கள், எந்தக் கடப்பாடும் இல்லை, 2 மணிநேரத்திற்குள் பதில்.',
+    keywords: 'போட்டோ பூத் முன்பதிவு, போட்டோ பூத் விலைமதிப்பு, photo booth booking Colombo',
+    eyebrow: 'முன்பதிவு',
+    h1: 'உங்கள் விலைமதிப்பைப் பெறுங்கள்',
+    lead: 'இரண்டு நிமிடங்களில் உங்கள் நிகழ்வைப் பற்றிச் சொல்லுங்கள். உங்கள் நிகழ்வுக்கு ஏற்ற விலைமதிப்புடன் தொடர்புகொள்வோம். எந்தக் கடப்பாடும் இல்லை.',
+    fallbackTitle: 'உங்கள் நிகழ்வைப் பற்றிப் பேசுவோம்',
+    fallbackLead: (time: string) =>
+      `உங்கள் நிகழ்வின் திகதி, இடம், ஏறக்குறைய எத்தனை விருந்தினர்கள் என்பதை அனுப்புங்கள். ${time} உங்களுக்கு ஏற்ற விலைமதிப்பை அனுப்புவோம்.`,
+    fallbackWhatsapp: 'WhatsApp-இல் செய்தி அனுப்புங்கள்',
+    fallbackEmail: 'விவரங்களை மின்னஞ்சல் செய்யுங்கள்',
+    fallbackOwner: 'Site owner: add your Google Form ID to src/config.yaml to replace this panel with the booking form.',
+    trouble: 'படிவத்தில் சிக்கலா?',
+    openTab: 'புதிய டேபில் திறக்கவும்',
+    talkTitle: 'பேச விரும்புகிறீர்களா?',
+    talkLead: 'சில நிகழ்வுகளை உரையாடல் மூலம் தீர்மானிப்பது எளிது. அப்படிச் செய்ய மகிழ்ச்சியுடன் தயார்.',
+    whatsappUs: 'WhatsApp செய்யுங்கள்',
+    goodToKnow: 'தெரிந்துகொள்ள வேண்டியவை',
+    nextTitle: 'அடுத்து என்ன நடக்கும்',
+    next: [
+      'உங்கள் திகதியைச் சரிபார்த்து, கிடைப்பதை உறுதிப்படுத்துவோம்.',
+      'அனைத்து விவரங்களும் அடங்கிய எழுத்து மூலமான விலைமதிப்பு உங்களுக்குக் கிடைக்கும்.',
+      'முற்பணம் செலுத்தியதும் திகதி உறுதியாகும். அவ்வளவுதான்.',
+    ],
+    faqs: [
+      ['பதில் கிடைக்க எவ்வளவு நேரம் ஆகும்?', `பகல் நேரத்தில் ${config.contact.response_time} பதிலளிப்போம். இரவு நேர விசாரணைகளுக்கு மறுநாள் காலையிலேயே பதிலளிப்போம்.`],
+      ['நான் எதற்காவது கட்டுப்படுகிறேனா?', 'இல்லை. இது ஒரு விலைமதிப்புக் கோரிக்கை மட்டுமே. நீங்கள் உறுதிப்படுத்தி முற்பணம் செலுத்தும் வரை எதுவும் முன்பதிவாகாது.'],
+      ['பின்னர் பேக்கேஜை மாற்ற முடியுமா?', 'ஆம், நிகழ்வுக்கு ஒரு வாரம் முன்பு வரை. திகதி இன்னும் கிடைத்தால், உயர்ந்த பேக்கேஜுக்கு மாறுவது எப்போதும் சாத்தியம்.'],
+      ['என் திகதி ஏற்கனவே முன்பதிவாகியிருந்தால்?', 'உடனே சொல்லி, எங்களிடம் உள்ள மிக அருகிலான மாற்றுத் திகதிகளைப் பரிந்துரைப்போம்.'],
+    ],
+  },
+});
+const sideFaqs = T.faqs.map(([q, a]) => ({ q, a }));
+---
+
+<BaseLayout title={T.title} description={T.description} keywords={T.keywords} schema={[serviceSchema]}>
+  <PageHeader eyebrow={T.eyebrow} title={T.h1} subtitle={T.lead}>
+    <ul class="mt-7 flex flex-wrap justify-center gap-x-6 gap-y-2.5">
+      {
+        config.booking.trust_signals.map((signal) => (
+          <li class="flex items-center gap-2 text-sm font-medium text-ink-soft">
+            <Icon name="check-circle" size={17} class="text-brand-500" />
+            {signal}
+          </li>
+        ))
+      }
+    </ul>
+  </PageHeader>
+
+  <section class="container-page py-14">
+    <div class="grid gap-10 lg:grid-cols-[1fr_320px]">
+      {/* -------------------------------------------------------- The form */}
+      <div>
+        {
+          hasForm ? (
+            <BookingForm />
+          ) : (
+            /* Shown until booking.google_form_id is filled in — the page must
+               never present an empty frame. See docs/GOOGLE_FORM_SETUP.md. */
+            <div class="rounded-2xl border-2 border-dashed border-brand-200 bg-brand-50 p-8 text-center sm:p-12">
+              <Icon name="mail" size={36} class="mx-auto mb-4 text-brand-500" />
+              <h2 class="text-2xl text-ink">{T.fallbackTitle}</h2>
+              <p class="mx-auto mt-3 max-w-md leading-relaxed text-ink-soft">
+                {T.fallbackLead(config.contact.response_time)}
+              </p>
+
+              <div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+                {showWhatsApp && (
+                  <a href={whatsappLink(config.contact.whatsapp_preset)} target="_blank" rel="noopener" class="btn-accent">
+                    {T.fallbackWhatsapp}
+                  </a>
+                )}
+                <a
+                  href={`mailto:${config.contact.bookings_email}?subject=${encodeURIComponent('Photo booth quote request')}&body=${encodeURIComponent(
+                    'Event type:\nEvent date:\nVenue / area:\nGuest count:\nPackage of interest:\nAnything else we should know:\n\nYour name:\nBest number to reach you:'
+                  )}`}
+                  class={showWhatsApp ? 'btn-outline' : 'btn-accent'}
+                >
+                  {T.fallbackEmail}
+                </a>
+              </div>
+
+              <p class="mt-6 text-xs text-ink-muted">
+                Site owner: add your Google Form ID to <code>src/config.yaml</code> to
+                replace this panel with the booking form.
+              </p>
+            </div>
+          )
+        }
+
+        {
+          hasForm && formUrl && (
+            <p class="mt-4 text-center text-sm text-ink-muted">
+              {T.trouble}{' '}
+              <a
+                href={formUrl}
+                target="_blank"
+                rel="noopener"
+                class="font-semibold text-brand-600 underline underline-offset-2"
+              >
+                {T.openTab}
+              </a>
+              .
+            </p>
+          )
+        }
+      </div>
+
+      {/* ------------------------------------------------------- Sidebar */}
+      <aside class="space-y-6">
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+          <h2 class="font-display text-lg font-medium text-ink">{T.talkTitle}</h2>
+          <p class="mt-2 text-sm leading-relaxed text-ink-soft">{T.talkLead}</p>
+          <div class="mt-5 space-y-2.5 text-sm">
+            {
+              showWhatsApp && (
+                <a
+                  href={whatsappLink(config.contact.whatsapp_preset)}
+                  target="_blank"
+                  rel="noopener"
+                  class="flex items-center gap-2.5 font-medium text-brand-600 hover:text-brand-700"
+                >
+                  <Icon name="phone" size={17} />
+                  {T.whatsappUs}
+                </a>
+              )
+            }
+            <a
+              href={`mailto:${config.contact.bookings_email}`}
+              class="flex items-center gap-2.5 font-medium text-brand-600 hover:text-brand-700"
+            >
+              <Icon name="mail" size={17} />
+              {config.contact.bookings_email}
+            </a>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white px-6">
+          <h2 class="pt-6 font-display text-lg font-medium text-ink">{T.goodToKnow}</h2>
+          <div class="pb-2">
+            {sideFaqs.map((item) => <FaqItem question={item.q}>{item.a}</FaqItem>)}
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-ink p-6 text-white">
+          <h2 class="font-display text-lg font-medium">{T.nextTitle}</h2>
+          <ol class="mt-4 space-y-3 text-sm text-white/70">
+            {
+              T.next.map((step, n) => (
+                <li class="flex gap-3">
+                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 font-display text-xs font-medium text-white">
+                    {n + 1}
+                  </span>
+                  {step}
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

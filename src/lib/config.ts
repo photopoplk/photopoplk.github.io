@@ -8,7 +8,10 @@
 // `?raw` inlines the YAML text at build time. Reading it from disk at runtime
 // would break once this module is bundled into dist/.
 import rawConfig from '../config.yaml?raw';
+import rawSi from '../i18n/config.si.yaml?raw';
+import rawTa from '../i18n/config.ta.yaml?raw';
 import { load } from 'js-yaml';
+import type { Lang } from '../i18n';
 
 export interface Package {
   id: string;
@@ -111,6 +114,15 @@ export interface FormField {
   help?: string;
   /** Choice questions: must match the Google Form's option text exactly. */
   options?: string[];
+  /**
+   * What the visitor sees for each option, in the page's language. The value
+   * sent to Google is always `options` (English), so the form keeps working.
+   */
+  option_labels?: string[];
+  /** Label of the "Other" choice, in the page's language. */
+  other_label?: string;
+  /** Placeholder of the "Other" text box, in the page's language. */
+  other_placeholder?: string;
   /** The Google question has an "Other:" option with a free-text box. */
   other?: boolean;
   /** `package` = pre-select from the ?package= link on the pricing cards. */
@@ -154,8 +166,6 @@ export interface SiteConfig {
   launch: {
     pre_launch: boolean;
     launch_label: string;
-    founding_offer: string;
-    founding_offer_detail: string;
   };
   metrics: {
     events_completed: number;
@@ -233,6 +243,70 @@ function loadConfig(): SiteConfig {
 }
 
 export const config = loadConfig();
+
+/**
+ * Overlay `extra` onto `base`: objects key by key, lists item by item, and any
+ * other value replaced. Used to lay a translation file over config.yaml, so
+ * prices, IDs and form wiring always come from config.yaml itself.
+ */
+function overlay<T>(base: T, extra: unknown): T {
+  if (extra === undefined || extra === null) return base;
+  if (Array.isArray(base) && Array.isArray(extra)) {
+    return base.map((item, i) => overlay(item, extra[i])) as T;
+  }
+  if (
+    base && typeof base === 'object' && !Array.isArray(base) &&
+    typeof extra === 'object' && !Array.isArray(extra)
+  ) {
+    const out: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+    for (const [key, value] of Object.entries(extra as Record<string, unknown>)) {
+      out[key] = key in out ? overlay(out[key], value) : value;
+    }
+    return out as T;
+  }
+  return extra as T;
+}
+
+function loadOverlay(raw: string, file: string): Record<string, unknown> {
+  try {
+    return (load(raw) as Record<string, unknown>) ?? {};
+  } catch (error) {
+    throw new Error(`${file} has a typo: ${(error as Error).message}`);
+  }
+}
+
+const translations: Record<Exclude<Lang, 'en'>, Record<string, unknown>> = {
+  si: loadOverlay(rawSi, 'src/i18n/config.si.yaml'),
+  ta: loadOverlay(rawTa, 'src/i18n/config.ta.yaml'),
+};
+
+const cache = new Map<Lang, SiteConfig>();
+
+/** config.yaml with the text translated into `lang` (English = config.yaml). */
+export function getConfig(lang: Lang): SiteConfig {
+  if (lang === 'en') return config;
+  if (!cache.has(lang)) {
+    const { gallery: _gallery, ...rest } = translations[lang];
+    cache.set(lang, overlay(config, rest));
+  }
+  return cache.get(lang)!;
+}
+
+/** The translated captions and category names for the gallery. */
+export function galleryOverlay(lang: Lang): unknown {
+  return lang === 'en' ? undefined : translations[lang].gallery;
+}
+
+export { overlay };
+
+/** The lowest "from" price on the site, across every package. */
+export function lowestPrice(): number {
+  return Math.min(
+    config.pricing.digital?.price ?? Infinity,
+    ...config.pricing.packages.map((p) => p.price),
+    ...(config.weddings?.packages ?? []).map((p) => p.price)
+  );
+}
 
 /**
  * "25000" -> "LKR 25,000".

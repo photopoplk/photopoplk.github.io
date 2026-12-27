@@ -1,6 +1,12 @@
 ---
-import { config, whatsappLink, hasRealPhone } from '../lib/config';
+import { config, whatsappLink, hasRealPhone, getConfig } from '../lib/config';
+import { langFromUrl, localPath } from '../i18n';
+import { ui } from '../i18n/ui';
 import Icon from './Icon.astro';
+
+const lang = langFromUrl(Astro.url);
+const t = ui(lang);
+const local = getConfig(lang);
 
 interface Props {
   title?: string;
@@ -8,11 +14,7 @@ interface Props {
   buttonLabel?: string;
 }
 
-const {
-  title = 'Ready to make your event unforgettable?',
-  subtitle = 'Every celebration is different. Tell us about yours and we will send a quote tailored to it.',
-  buttonLabel = 'Get your custom quote',
-} = Astro.props;
+const { title = t.cta.title, subtitle = t.cta.subtitle, buttonLabel = t.cta.button } = Astro.props;
 
 const showWhatsApp = hasRealPhone();
 ---
@@ -32,24 +34,24 @@ const showWhatsApp = hasRealPhone();
       <p class="mt-4 leading-relaxed text-white/70">{subtitle}</p>
 
       <div class="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-        <a href="/book" class="btn-accent">
+        <a href={localPath('/book', lang)} class="btn-accent">
           {buttonLabel}
           <Icon name="arrow" size={18} />
         </a>
         {
           showWhatsApp ? (
-            <a href={whatsappLink()} target="_blank" rel="noopener" class="btn-ghost-light">
-              Message on WhatsApp
+            <a href={whatsappLink(local.contact.whatsapp_preset)} target="_blank" rel="noopener" class="btn-ghost-light">
+              {t.cta.whatsapp}
             </a>
           ) : (
             <a href={`mailto:${config.contact.email}`} class="btn-ghost-light">
-              Email us
+              {t.cta.email}
             </a>
           )
         }
       </div>
 
-      <p class="mt-6 text-sm text-white/50">{config.booking.promise}</p>
+      <p class="mt-6 text-sm text-white/50">{local.booking.promise}</p>
     </div>
   </div>
 </section>

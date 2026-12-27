@@ -4,6 +4,8 @@ import SEO from '../components/SEO.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { langFromUrl, LANG_META } from '../i18n';
+import { ui } from '../i18n/ui';
 
 interface Props {
   title: string;
@@ -16,10 +18,12 @@ interface Props {
 }
 
 const props = Astro.props;
+const lang = langFromUrl(Astro.url);
+const t = ui(lang);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={LANG_META[lang].html}>
   <head>
     <SEO {...props} />
   </head>
@@ -28,7 +32,7 @@ const props = Astro.props;
       href="#main"
       class="sr-only rounded-lg bg-brand-600 px-4 py-2 font-semibold text-white focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-100"
     >
-      Skip to content
+      {t.skip}
     </a>
 
     <Header />

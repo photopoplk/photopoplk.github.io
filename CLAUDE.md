@@ -32,6 +32,16 @@ Astro 7 (static output) + Tailwind 4 (`@tailwindcss/vite`, tokens in
   the same name. The build resizes to WebP and drops originals from `dist/`.
 - `src/pages/*.astro` — page copy that isn't in config (FAQ, Terms, Privacy, About).
 - `brand/` — logo and favicon masters.
+- `src/i18n/` — Sinhala (`/si/…`) and Tamil (`/ta/…`) versions of the site.
+  Words from config.yaml are translated in `config.si.yaml` / `config.ta.yaml`
+  (same order and length as config.yaml; prices, IDs and Google Form values
+  always come from config.yaml). Page copy sits in each page as `{ en, si, ta }`;
+  shared button and menu words are in `src/i18n/ui.ts`. Customer pages live in
+  `src/pages/[...lang]/`. Terms and Privacy stay English-only. When you change
+  English copy, change the Sinhala and Tamil next to it in the same commit.
+- `public/downloads/PhotoPop-Packages.pdf` — the all-packages flyer offered
+  for download on /packages and in the footer. Rebuild it whenever a price or
+  package changes.
 
 ## Branches and publishing
 
@@ -88,6 +98,9 @@ Astro 7 (static output) + Tailwind 4 (`@tailwindcss/vite`, tokens in
    the darker brand pink (WCAG AA with white); the light logo pink is for large
    text and icons only.
 9. Keep the site static — no adapter, server, API routes or secrets.
+10. The site shows the lowest "starting from" price (`lowestPrice()` in
+    `lib/config.ts`, today Digital's LKR 15,000) on the home page, /packages
+    and the launch band. There is no founding-client offer any more.
 
 ## Before you finish
 

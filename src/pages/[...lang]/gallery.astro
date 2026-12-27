@@ -1,0 +1,296 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CtaSection from '../../components/CtaSection.astro';
+import Icon from '../../components/Icon.astro';
+import Photo from '../../components/Photo.astro';
+import { getImage } from 'astro:assets';
+import { config, instagramUrl } from '../../lib/config';
+import { photo, isPlaceholder } from '../../lib/photos';
+import { getGallery } from '../../lib/gallery';
+import { langPaths, pick, type Lang } from '../../i18n';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const galleryData = getGallery(lang);
+
+const T = pick(lang, {
+  en: {
+    title: 'Gallery',
+    description:
+      'What a PhotoPop photo booth brings to weddings, corporate events, birthdays and festivals in Colombo and across Sri Lanka.',
+    keywords: 'photo booth gallery Colombo, wedding photo booth examples, event entertainment samples Sri Lanka',
+    eyebrow: 'Gallery',
+    h1Illustrative: 'The PhotoPop experience',
+    h1: 'Our events gallery',
+    leadIllustrative:
+      'Illustrative images of what the booth brings to an event. Real photos from our events will replace them after our first bookings.',
+    lead: 'A look at the booth, the prints and the kind of photos guests actually keep.',
+    filter: 'Filter gallery by event type',
+    showing: (n: number) => `Showing ${n} photo${n === 1 ? '' : 's'}`,
+    showingAll: (n: number) => `Showing all ${n} photos`,
+    viewLarger: (caption: string) => `View larger: ${caption}`,
+    empty: 'No photos in this category yet — check back soon.',
+    igTitle: 'More on Instagram',
+    igLead: 'We post prints, setups and behind-the-scenes from every event.',
+    follow: 'Follow',
+    ctaTitle: 'Love what you see?',
+    ctaLead: 'Tell us about your event and we will put together a quote.',
+    close: 'Close',
+  },
+  si: {
+    title: 'ඡායාරූප',
+    description:
+      'කොළඹ සහ ශ්‍රී ලංකාව පුරා මංගල උත්සව, ආයතනික උත්සව, උපන්දින සහ උළෙල වලට PhotoPop ෆොටෝ බූත් එකක් ගෙන එන දේ.',
+    keywords: 'ෆොටෝ බූත් ඡායාරූප, මංගල ෆොටෝ බූත්, photo booth gallery Colombo',
+    eyebrow: 'ඡායාරූප',
+    h1Illustrative: 'PhotoPop අත්දැකීම',
+    h1: 'අපේ උත්සවවල ඡායාරූප',
+    leadIllustrative:
+      'බූත් එකක් උත්සවයකට ගෙන එන දේ පෙන්වන නිදර්ශන රූප. අපේ මුල්ම වෙන්කිරීම්වලින් පසු අපේම උත්සවවල සැබෑ ඡායාරූප මේවා වෙනුවට එනවා.',
+    lead: 'බූත් එක, ප්‍රින්ට්, සහ අමුත්තන් ඇත්තටම තියාගන්න ඡායාරූප.',
+    filter: 'උත්සව වර්ගය අනුව ඡායාරූප පෙරන්න',
+    showing: (n: number) => `ඡායාරූප ${n}ක් පෙන්වයි`,
+    showingAll: (n: number) => `ඡායාරූප ${n}ම පෙන්වයි`,
+    viewLarger: (caption: string) => `විශාලව බලන්න: ${caption}`,
+    empty: 'මෙම වර්ගයේ ඡායාරූප තවම නැහැ. ඉක්මනින්ම නැවත බලන්න.',
+    igTitle: 'Instagram හි තවත්',
+    igLead: 'සෑම උත්සවයකම ප්‍රින්ට්, සවි කිරීම් සහ තිරය පිටුපස දේවල් අපි පළ කරනවා.',
+    follow: 'අනුගමනය කරන්න',
+    ctaTitle: 'ඔබ දකින දේට කැමතිද?',
+    ctaLead: 'ඔබේ උත්සවය ගැන අපට කියන්න, අපි මිල ගණනක් සකස් කරන්නම්.',
+    close: 'වසන්න',
+  },
+  ta: {
+    title: 'படங்கள்',
+    description:
+      'கொழும்பு மற்றும் இலங்கை முழுவதும் திருமணங்கள், நிறுவன நிகழ்வுகள், பிறந்தநாள்கள் மற்றும் விழாக்களுக்கு PhotoPop போட்டோ பூத் கொண்டுவருவது.',
+    keywords: 'போட்டோ பூத் படங்கள், திருமண போட்டோ பூத், photo booth gallery Colombo',
+    eyebrow: 'படங்கள்',
+    h1Illustrative: 'PhotoPop அனுபவம்',
+    h1: 'எங்கள் நிகழ்வுகளின் படங்கள்',
+    leadIllustrative:
+      'ஒரு நிகழ்வுக்கு பூத் கொண்டுவருவதைக் காட்டும் விளக்கப் படங்கள். எங்கள் முதல் முன்பதிவுகளுக்குப் பின், எங்கள் நிகழ்வுகளின் உண்மையான புகைப்படங்கள் இவற்றுக்குப் பதிலாக வரும்.',
+    lead: 'பூத், பிரிண்டுகள், மற்றும் விருந்தினர்கள் உண்மையில் பாதுகாத்து வைக்கும் புகைப்படங்கள்.',
+    filter: 'நிகழ்வு வகைப்படி படங்களை வடிகட்டுங்கள்',
+    showing: (n: number) => `${n} படங்கள் காட்டப்படுகின்றன`,
+    showingAll: (n: number) => `அனைத்து ${n} படங்களும் காட்டப்படுகின்றன`,
+    viewLarger: (caption: string) => `பெரிதாகப் பாருங்கள்: ${caption}`,
+    empty: 'இந்த வகையில் இன்னும் படங்கள் இல்லை. விரைவில் மீண்டும் பாருங்கள்.',
+    igTitle: 'Instagram-இல் மேலும்',
+    igLead: 'ஒவ்வொரு நிகழ்விலிருந்தும் பிரிண்டுகள், அமைப்புகள் மற்றும் திரைக்குப் பின்னால் நடப்பவற்றைப் பகிர்கிறோம்.',
+    follow: 'பின்தொடருங்கள்',
+    ctaTitle: 'நீங்கள் பார்த்தது பிடித்திருக்கிறதா?',
+    ctaLead: 'உங்கள் நிகழ்வைப் பற்றிச் சொல்லுங்கள், விலைமதிப்பைத் தயாரிக்கிறோம்.',
+    close: 'மூடவும்',
+  },
+});
+// The status text that the filter script writes, in the page's language.
+const statusWords = Object.fromEntries(
+  Array.from({ length: galleryData.items.length + 1 }, (_, n) => [n, T.showing(n)])
+);
+
+const { categories, items } = galleryData;
+// While the gallery holds illustrations rather than real event photos, say so
+// instead of presenting them as past work (see "illustrative" in gallery.json).
+const illustrative = galleryData.illustrative === true;
+const countFor = (id: string) =>
+  id === 'all' ? items.length : items.filter((i) => i.category === id).length;
+
+/** One large WebP per photo for the lightbox, so it never loads the original. */
+const lightboxSrc = await Promise.all(
+  items.map(async (item) => {
+    const meta = photo(item.photo);
+    if (isPlaceholder(meta)) return meta.src;
+    const large = await getImage({
+      src: meta,
+      width: Math.min(1600, meta.width),
+      format: 'webp',
+      quality: 82,
+    });
+    return large.src;
+  })
+);
+---
+
+<BaseLayout title={T.title} description={T.description} keywords={T.keywords}>
+  <PageHeader
+    eyebrow={T.eyebrow}
+    title={illustrative ? T.h1Illustrative : T.h1}
+    subtitle={illustrative ? T.leadIllustrative : T.lead}
+  />
+
+  <section class="container-page py-14">
+    {/* ------------------------------------------------------------ Filters */}
+    <div
+      class="mb-10 flex flex-wrap justify-center gap-2"
+      role="group"
+      aria-label={T.filter}
+      data-status-words={JSON.stringify(statusWords)}
+    >
+      {/* Active state is driven entirely by aria-pressed, so the accessible
+          state and the visual state can never drift apart. */}
+      {
+        categories.map((cat, i) => (
+          <button
+            type="button"
+            data-filter={cat.id}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+            class="filter-pill"
+          >
+            {cat.label}
+            <span class="ml-1.5 text-xs opacity-60">{countFor(cat.id)}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <p class="sr-only" role="status" id="filter-status">{T.showingAll(items.length)}</p>
+
+    {/* ------------------------------------------------------------ Masonry */}
+    <div id="gallery-grid" class="gap-4 space-y-4 sm:columns-2 lg:columns-3">
+      {
+        items.map((item, index) => (
+          <figure
+            data-category={item.category}
+            class="group mb-4 break-inside-avoid overflow-hidden rounded-xl bg-slate-100"
+          >
+            <button
+              type="button"
+              class="relative block w-full cursor-zoom-in text-left"
+              data-lightbox-open
+              data-full={lightboxSrc[index]}
+              data-alt={item.alt}
+              data-caption={item.caption}
+              aria-label={T.viewLarger(item.caption)}
+            >
+              <Photo
+                name={item.photo}
+                alt={item.alt}
+                widths={[400, 700, 1000]}
+                sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw"
+                class="h-auto w-full transition-transform duration-300 group-hover:scale-105"
+              />
+              <span class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-4 pt-10 text-sm font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                {item.caption}
+              </span>
+            </button>
+          </figure>
+        ))
+      }
+    </div>
+
+    <p id="gallery-empty" class="hidden py-16 text-center text-ink-muted">
+      {T.empty}
+    </p>
+  </section>
+
+  {/* --------------------------------------------------------------- Social */}
+  {/* Hidden while social.instagram is blank in config.yaml. */}
+  {
+    config.social.instagram?.trim() && (
+      <section class="bg-slate-50 py-16">
+        <div class="container-page text-center">
+          <Icon name="camera" size={32} class="mx-auto mb-4 text-brand-500" />
+          <h2 class="text-2xl text-ink sm:text-3xl">{T.igTitle}</h2>
+          <p class="mx-auto mt-3 max-w-lg leading-relaxed text-ink-soft">{T.igLead}</p>
+          <a href={instagramUrl()} target="_blank" rel="noopener" class="btn-outline mt-6">
+            {T.follow} @{config.social.instagram}
+          </a>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaSection title={T.ctaTitle} subtitle={T.ctaLead} />
+
+  {/* ------------------------------------------------------------ Lightbox */}
+  <dialog
+    id="lightbox"
+    class="m-auto max-w-[92vw] rounded-2xl bg-transparent p-0 backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+  >
+    <div class="relative">
+      {/* No src until a photo is opened — an empty src is invalid HTML. */}
+      <img id="lightbox-image" alt="" class="max-h-[80vh] w-auto rounded-2xl" />
+      <p
+        id="lightbox-caption"
+        class="mt-3 text-center font-display text-sm font-semibold text-white"
+      >
+      </p>
+      <button
+        type="button"
+        id="lightbox-close"
+        class="absolute -top-3 -right-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-lg hover:bg-slate-100"
+        aria-label={T.close}
+      >
+        <Icon name="x" size={20} strokeWidth={2} />
+      </button>
+    </div>
+  </dialog>
+</BaseLayout>
+
+<script>
+  const grid = document.getElementById('gallery-grid');
+  const empty = document.getElementById('gallery-empty');
+  const status = document.getElementById('filter-status');
+  const buttons =
+    document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const figures = grid?.querySelectorAll<HTMLElement>('[data-category]') ?? [];
+  const words: Record<string, string> = JSON.parse(
+    document.querySelector<HTMLElement>('[data-status-words]')?.dataset.statusWords ?? '{}'
+  );
+
+  // --- Filtering ----------------------------------------------------------
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const filter = button.dataset.filter;
+
+      // Styling follows from aria-pressed via CSS — nothing else to toggle.
+      buttons.forEach((other) => {
+        other.setAttribute('aria-pressed', String(other === button));
+      });
+
+      let shown = 0;
+      figures.forEach((figure) => {
+        const match = filter === 'all' || figure.dataset.category === filter;
+        figure.classList.toggle('hidden', !match);
+        if (match) shown += 1;
+      });
+
+      empty?.classList.toggle('hidden', shown > 0);
+      if (status) {
+        status.textContent = words[String(shown)] ?? String(shown);
+      }
+    });
+  });
+
+  // --- Lightbox -----------------------------------------------------------
+  const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
+  const image = document.getElementById('lightbox-image') as HTMLImageElement | null;
+  const caption = document.getElementById('lightbox-caption');
+  const close = document.getElementById('lightbox-close');
+
+  // Each trigger carries its own optimised large-image URL, built at compile
+  // time — the page never ships the raw gallery data or the original files.
+  document.querySelectorAll<HTMLButtonElement>('[data-lightbox-open]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const { full, alt, caption: text } = trigger.dataset;
+      if (!dialog || !image || !full) return;
+
+      image.src = full;
+      image.alt = alt ?? '';
+      if (caption) caption.textContent = text ?? '';
+      dialog.showModal();
+    });
+  });
+
+  close?.addEventListener('click', () => dialog?.close());
+
+  // Clicking the backdrop (i.e. the dialog element itself) closes it.
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>

@@ -1,0 +1,387 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import PricingCard from '../../components/PricingCard.astro';
+import StatBand from '../../components/StatBand.astro';
+import Testimonials from '../../components/Testimonials.astro';
+import CtaSection from '../../components/CtaSection.astro';
+import Photo from '../../components/Photo.astro';
+import { getConfig, socialLinks, hasRealPhone, lkr, lowestPrice } from '../../lib/config';
+import { getGallery } from '../../lib/gallery';
+import { langPaths, localPath, pick, type Lang } from '../../i18n';
+import { ui } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const config = getConfig(lang);
+const t = ui(lang);
+const L = (path: string) => localPath(path, lang);
+const from = lowestPrice();
+const galleryData = getGallery(lang);
+
+const T = pick(lang, {
+  en: {
+    title: 'Photo Booth Rental in Colombo',
+    description:
+      'Premium automated photo booth rental for weddings, corporate events and parties in Colombo, Sri Lanka. Professional DSLR quality, instant prints and digital delivery within 24 hours.',
+    keywords:
+      'photo booth rental Colombo, photo booth hire Sri Lanka, wedding photo booth Sri Lanka, event entertainment Colombo',
+    h1a: 'Instant memories,',
+    h1b: 'endless smiles.',
+    lead: 'A self-service photo booth for weddings, corporate events and celebrations — professional DSLR quality, prints in seconds, and every photo on your phone within 24 hours.',
+    startLabel: 'Packages starting from',
+    book: 'Book your event',
+    view: 'View packages',
+    heroAltIllustrative:
+      'Illustration: a guest in a blush dress collects a fresh photo strip from a white photo booth at a wedding reception',
+    heroAlt: 'A guest collecting a fresh photo strip from the PhotoPop booth at a wedding reception',
+    howEyebrow: 'How it works',
+    howTitle: 'Three steps, zero stress',
+    howLead: 'You pick a date. We handle everything else.',
+    howButton: "See what's included",
+    pkgEyebrow: 'Packages',
+    pkgTitle: 'A package for every celebration',
+    pkgLead:
+      'From a two-hour birthday to a full-day wedding. Every quote is tailored — these are starting points.',
+    digitalLine: (price: string) => `Only need soft copies? Digital starts at ${price} for the first hour.`,
+    digitalLink: 'See Digital',
+    compare: 'Compare all packages',
+    weddings: 'Wedding packages',
+    expEyebrow: 'The experience',
+    expTitle: 'What your event could look like',
+    expLead:
+      'Illustrative images of the PhotoPop experience. Photos from our own events will take their place after our first bookings.',
+    galEyebrow: 'Gallery',
+    galTitle: 'See the booth in action',
+    galLead: 'Real prints, real reactions — the kind of photos guests actually keep.',
+    galButtonIllustrative: 'See the full gallery',
+    galButton: 'See more events',
+    whyEyebrow: 'Why PhotoPop',
+    whyTitle: 'Built for events that matter',
+  },
+  si: {
+    title: 'කොළඹ ෆොටෝ බූත් කුලියට',
+    description:
+      'කොළඹ සහ ශ්‍රී ලංකාව පුරා මංගල උත්සව, ආයතනික උත්සව සහ සාද සඳහා ෆොටෝ බූත් කුලියට. වෘත්තීය DSLR ගුණාත්මකභාවය, ක්ෂණික ප්‍රින්ට් සහ පැය 24ක් ඇතුළත ඩිජිටල් ඡායාරූප.',
+    keywords:
+      'ෆොටෝ බූත් කුලියට, ෆොටෝ බූත් කොළඹ, මංගල ෆොටෝ බූත්, photo booth rental Colombo, photo booth Sri Lanka',
+    h1a: 'ක්ෂණික මතකයන්,',
+    h1b: 'නිමක් නැති සිනහ.',
+    lead: 'මංගල උත්සව, ආයතනික උත්සව සහ සැමරුම් සඳහා අමුත්තන්ටම ක්‍රියාකරවිය හැකි ෆොටෝ බූත් එකක්. වෘත්තීය DSLR ගුණාත්මකභාවය, තත්පර කිහිපයකින් ප්‍රින්ට්, සහ පැය 24ක් ඇතුළත සියලු ඡායාරූප ඔබේ දුරකථනයට.',
+    startLabel: 'පැකේජ ආරම්භක මිල',
+    book: 'ඔබේ උත්සවය වෙන්කරගන්න',
+    view: 'පැකේජ බලන්න',
+    heroAltIllustrative:
+      'නිදර්ශනයක්: මංගල පිළිගැනීමකදී ලා රෝස ඇඳුමක් ඇඳි අමුත්තියක් සුදු ෆොටෝ බූත් එකකින් අලුත්ම ෆොටෝ ස්ට්‍රිප් එකක් ගනිමින්',
+    heroAlt: 'මංගල පිළිගැනීමකදී PhotoPop බූත් එකෙන් අලුත්ම ෆොටෝ ස්ට්‍රිප් එකක් ගන්නා අමුත්තෙක්',
+    howEyebrow: 'ක්‍රියාත්මක වන ආකාරය',
+    howTitle: 'පියවර තුනයි, කිසිම කරදරයක් නැහැ',
+    howLead: 'ඔබ දිනය තෝරන්න. ඉතිරි සියල්ල අපි බලාගන්නම්.',
+    howButton: 'ඇතුළත් දේ බලන්න',
+    pkgEyebrow: 'පැකේජ',
+    pkgTitle: 'හැම සැමරුමකටම පැකේජයක්',
+    pkgLead:
+      'පැය දෙකක උපන්දිනයක සිට මුළු දවසේම මංගල උත්සවයක් දක්වා. සෑම මිල ගණනක්ම ඔබේ උත්සවයට ගැළපෙන ලෙස සකසනවා. මේවා ආරම්භක මිල ගණන්.',
+    digitalLine: (price: string) => `සොෆ්ට් කොපි පමණක් ඇති නම්? Digital පැකේජය පළමු පැය සඳහා ${price} සිට.`,
+    digitalLink: 'Digital බලන්න',
+    compare: 'සියලු පැකේජ සසඳන්න',
+    weddings: 'මංගල පැකේජ',
+    expEyebrow: 'අත්දැකීම',
+    expTitle: 'ඔබේ උත්සවය මෙහෙම වෙන්න පුළුවන්',
+    expLead:
+      'PhotoPop අත්දැකීම පෙන්වන නිදර්ශන රූප. අපේ මුල්ම වෙන්කිරීම්වලින් පසු අපේම උත්සවවල ඡායාරූප මේවා වෙනුවට එනවා.',
+    galEyebrow: 'ඡායාරූප',
+    galTitle: 'බූත් එක ක්‍රියාත්මක වන අයුරු',
+    galLead: 'සැබෑ ප්‍රින්ට්, සැබෑ ප්‍රතිචාර. අමුත්තන් ඇත්තටම තියාගන්න ඡායාරූප.',
+    galButtonIllustrative: 'සියලු රූප බලන්න',
+    galButton: 'තවත් උත්සව බලන්න',
+    whyEyebrow: 'ඇයි PhotoPop',
+    whyTitle: 'වැදගත් උත්සව සඳහාම නිර්මාණය කළා',
+  },
+  ta: {
+    title: 'கொழும்பில் போட்டோ பூத் வாடகை',
+    description:
+      'கொழும்பு மற்றும் இலங்கை முழுவதும் திருமணங்கள், நிறுவன நிகழ்வுகள் மற்றும் விருந்துகளுக்கு போட்டோ பூத் வாடகைக்கு. தொழில்முறை DSLR தரம், உடனடி பிரிண்ட், 24 மணிநேரத்திற்குள் டிஜிட்டல் புகைப்படங்கள்.',
+    keywords:
+      'போட்டோ பூத் வாடகை, போட்டோ பூத் கொழும்பு, திருமண போட்டோ பூத், photo booth rental Colombo, photo booth Sri Lanka',
+    h1a: 'உடனடி நினைவுகள்,',
+    h1b: 'முடிவில்லா புன்னகைகள்.',
+    lead: 'திருமணங்கள், நிறுவன நிகழ்வுகள் மற்றும் கொண்டாட்டங்களுக்கு விருந்தினர்களே இயக்கக்கூடிய போட்டோ பூத். தொழில்முறை DSLR தரம், சில நொடிகளில் பிரிண்ட், 24 மணிநேரத்திற்குள் அனைத்துப் புகைப்படங்களும் உங்கள் தொலைபேசியில்.',
+    startLabel: 'பேக்கேஜ்கள் ஆரம்ப விலை',
+    book: 'உங்கள் நிகழ்வை முன்பதிவு செய்யுங்கள்',
+    view: 'பேக்கேஜ்களைப் பாருங்கள்',
+    heroAltIllustrative:
+      'விளக்கப்படம்: திருமண வரவேற்பில் இளஞ்சிவப்பு ஆடை அணிந்த விருந்தினர் ஒருவர் வெள்ளை போட்டோ பூத்திலிருந்து புதிய போட்டோ ஸ்ட்ரிப்பை எடுக்கிறார்',
+    heroAlt: 'திருமண வரவேற்பில் PhotoPop பூத்திலிருந்து புதிய போட்டோ ஸ்ட்ரிப்பை எடுக்கும் விருந்தினர்',
+    howEyebrow: 'இது எப்படி வேலை செய்கிறது',
+    howTitle: 'மூன்று படிகள், எந்தச் சிரமமும் இல்லை',
+    howLead: 'நீங்கள் திகதியைத் தெரிவுசெய்யுங்கள். மற்ற அனைத்தையும் நாங்கள் பார்த்துக்கொள்கிறோம்.',
+    howButton: 'என்னென்ன அடங்கும் என்று பாருங்கள்',
+    pkgEyebrow: 'பேக்கேஜ்கள்',
+    pkgTitle: 'ஒவ்வொரு கொண்டாட்டத்திற்கும் ஒரு பேக்கேஜ்',
+    pkgLead:
+      'இரண்டு மணிநேரப் பிறந்தநாள் முதல் முழுநாள் திருமணம் வரை. ஒவ்வொரு விலைமதிப்பும் உங்கள் நிகழ்வுக்கு ஏற்ப அமைக்கப்படுகிறது. இவை ஆரம்ப விலைகள்.',
+    digitalLine: (price: string) => `சாஃப்ட் காப்பி மட்டும் போதுமா? Digital பேக்கேஜ் முதல் மணிநேரத்திற்கு ${price} முதல்.`,
+    digitalLink: 'Digital பாருங்கள்',
+    compare: 'அனைத்து பேக்கேஜ்களையும் ஒப்பிடுங்கள்',
+    weddings: 'திருமண பேக்கேஜ்கள்',
+    expEyebrow: 'அனுபவம்',
+    expTitle: 'உங்கள் நிகழ்வு இப்படி இருக்கலாம்',
+    expLead:
+      'PhotoPop அனுபவத்தைக் காட்டும் விளக்கப் படங்கள். எங்கள் முதல் முன்பதிவுகளுக்குப் பின், எங்கள் சொந்த நிகழ்வுகளின் புகைப்படங்கள் இவற்றுக்குப் பதிலாக வரும்.',
+    galEyebrow: 'படங்கள்',
+    galTitle: 'பூத் செயல்படுவதைப் பாருங்கள்',
+    galLead: 'உண்மையான பிரிண்டுகள், உண்மையான மகிழ்ச்சி. விருந்தினர்கள் உண்மையில் பாதுகாத்து வைக்கும் புகைப்படங்கள்.',
+    galButtonIllustrative: 'அனைத்துப் படங்களையும் பாருங்கள்',
+    galButton: 'மேலும் நிகழ்வுகளைப் பாருங்கள்',
+    whyEyebrow: 'ஏன் PhotoPop',
+    whyTitle: 'முக்கியமான நிகழ்வுகளுக்காக உருவாக்கப்பட்டது',
+  },
+});
+
+const preview = galleryData.items.filter((item) => item.featured).slice(0, 6);
+// While the gallery holds illustrations rather than real event photos, say so
+// instead of presenting them as past work (see "illustrative" in gallery.json).
+const illustrative = galleryData.illustrative === true;
+
+const prices = [
+  config.pricing.digital.price,
+  ...config.pricing.packages.map((pkg) => pkg.price),
+  ...(config.weddings?.packages ?? []).map((pkg) => pkg.price),
+];
+// Where the site is actually served (see astro.config.mjs).
+const siteUrl = (Astro.site ?? new URL(config.site.url)).href.replace(/\/$/, '');
+
+// LocalBusiness schema for Google.
+//
+// No aggregateRating, deliberately and permanently: Google does not allow a
+// local business to mark up reviews of itself published on its own site —
+// even genuine ones. Star ratings in search come from the Google Business
+// Profile instead.
+const localBusiness: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: config.site.name,
+  image: new URL(config.assets.og_image, siteUrl).href,
+  logo: new URL(config.assets.logo_png, siteUrl).href,
+  description: config.site.description,
+  url: siteUrl + (lang === 'en' ? '' : L('/')),
+  email: config.contact.email,
+  ...(hasRealPhone() && { telephone: config.contact.phone }),
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: config.contact.city,
+    addressRegion: config.contact.region,
+    addressCountry: config.contact.country,
+  },
+  areaServed: 'LK',
+  sameAs: socialLinks().map((link) => link.href),
+  // Package starting prices, cheapest to dearest — follows config.yaml.
+  priceRange: `${lkr(Math.min(...prices))} - ${lkr(Math.max(...prices))}`,
+};
+---
+
+<BaseLayout title={T.title} description={T.description} keywords={T.keywords} schema={[localBusiness]}>
+  {/* ---------------------------------------------------------------- Hero */}
+  <section class="relative isolate overflow-hidden bg-white">
+    {/* Soft pink wash, the only decoration on an otherwise white page. */}
+    <div
+      class="absolute -top-40 -right-40 -z-10 h-[34rem] w-[34rem] rounded-full bg-brand-100 opacity-50 blur-3xl"
+      aria-hidden="true"
+    >
+    </div>
+
+    <div
+      class="container-page grid items-center gap-14 py-20 lg:grid-cols-[1.05fr_1fr] lg:py-28"
+    >
+      <div>
+        <span
+          class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 font-display text-xs font-medium tracking-wide text-brand-700"
+        >
+          <Icon name="map-pin" size={14} />
+          {t.footer.place(config.contact.city)}
+        </span>
+
+        <h1 class="hero-title mt-7 text-5xl leading-[1.05] text-ink sm:text-6xl lg:text-7xl">
+          {T.h1a}<br />
+          <span class="text-brand-500">{T.h1b}</span>
+        </h1>
+
+        <p class="mt-6 max-w-lg text-lg leading-relaxed text-ink-soft">{T.lead}</p>
+
+        {/* The lowest price on the site, so visitors see how low it starts. */}
+        <a
+          href={L('/packages')}
+          class="mt-7 inline-flex flex-wrap items-baseline gap-x-2.5 gap-y-1 rounded-2xl border border-brand-200 bg-brand-50 px-5 py-3 transition-colors hover:border-brand-300"
+        >
+          <span class="text-sm font-medium text-ink-soft">{T.startLabel}</span>
+          <span class="font-display text-2xl font-medium tracking-tight text-brand-700">{lkr(from)}</span>
+        </a>
+
+        <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+          <a href={L('/book')} class="btn-accent">
+            {T.book}
+            <Icon name="arrow" size={18} />
+          </a>
+          <a href={L('/packages')} class="btn-outline">{T.view}</a>
+        </div>
+
+        <p class="mt-6 text-sm text-ink-muted">{config.booking.promise}</p>
+      </div>
+
+      <div class="relative">
+        {/* Drop src/assets/photos/hero.jpg in to replace the placeholder. */}
+        <Photo
+          name="hero"
+          alt={illustrative ? T.heroAltIllustrative : T.heroAlt}
+          widths={[480, 800, 1100, 1400]}
+          sizes="(min-width: 1024px) 540px, 92vw"
+          loading="eager"
+          fetchpriority="high"
+          class="aspect-[4/5] w-full rounded-3xl object-cover"
+        />
+      </div>
+    </div>
+  </section>
+
+  {/* -------------------------------------------------------- How it works */}
+  <section class="container-page py-20">
+    <div class="mx-auto mb-14 max-w-2xl text-center">
+      <p class="eyebrow mb-3">{T.howEyebrow}</p>
+      <h2 class="text-3xl text-ink sm:text-4xl">{T.howTitle}</h2>
+      <p class="mt-4 leading-relaxed text-ink-soft">{T.howLead}</p>
+    </div>
+
+    <ol class="grid gap-6 md:grid-cols-3">
+      {
+        config.how_it_works.map((step) => (
+          <li class="card-hover relative">
+            <span
+              class="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-brand-500 text-white"
+              aria-hidden="true"
+            >
+              <Icon name={step.icon as any} size={24} />
+            </span>
+            <span class="absolute top-7 right-7 font-display text-4xl font-extrabold text-slate-100">
+              {step.step}
+            </span>
+            <h3 class="text-xl text-ink">{step.title}</h3>
+            <p class="mt-2 leading-relaxed text-ink-soft">{step.description}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="mt-10 text-center">
+      <a href={L('/packages')} class="btn-outline">{T.howButton}</a>
+    </div>
+  </section>
+
+  {/* ------------------------------------------------------------ Packages */}
+  <section class="bg-slate-50 py-20">
+    <div class="container-page">
+      <div class="mx-auto mb-14 max-w-2xl text-center">
+        <p class="eyebrow mb-3">{T.pkgEyebrow}</p>
+        <h2 class="text-3xl text-ink sm:text-4xl">{T.pkgTitle}</h2>
+        <p class="mt-4 leading-relaxed text-ink-soft">{T.pkgLead}</p>
+      </div>
+
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {config.pricing.packages.map((pkg) => <PricingCard pkg={pkg} compact />)}
+      </div>
+
+      <p class="mt-8 text-center text-sm text-ink-soft">
+        {T.digitalLine(lkr(config.pricing.digital.price))}{' '}
+        <a href={L('/packages#digital')} class="font-semibold text-brand-600 underline underline-offset-2">
+          {T.digitalLink}
+        </a>
+      </p>
+
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href={L('/packages')} class="btn-outline">
+          {T.compare}
+          <Icon name="arrow" size={16} />
+        </a>
+        <a href={L('/packages#weddings')} class="btn-outline">
+          {T.weddings}
+          <Icon name="arrow" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* ------------------------------------------------------------- Gallery */}
+  <section class="container-page py-20">
+    <div class="mx-auto mb-12 max-w-2xl text-center">
+      {
+        illustrative ? (
+          <>
+            <p class="eyebrow mb-3">{T.expEyebrow}</p>
+            <h2 class="text-3xl text-ink sm:text-4xl">{T.expTitle}</h2>
+            <p class="mt-4 leading-relaxed text-ink-soft">{T.expLead}</p>
+          </>
+        ) : (
+          <>
+            <p class="eyebrow mb-3">{T.galEyebrow}</p>
+            <h2 class="text-3xl text-ink sm:text-4xl">{T.galTitle}</h2>
+            <p class="mt-4 leading-relaxed text-ink-soft">{T.galLead}</p>
+          </>
+        )
+      }
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 md:grid-cols-3">
+      {
+        preview.map((item) => (
+          <figure class="group overflow-hidden rounded-xl bg-slate-100">
+            <Photo
+              name={item.photo}
+              alt={item.alt}
+              widths={[320, 640]}
+              sizes="(min-width: 768px) 360px, 46vw"
+              class="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105 sm:h-56"
+            />
+          </figure>
+        ))
+      }
+    </div>
+
+    <div class="mt-10 text-center">
+      <a href={L('/gallery')} class="btn-outline">
+        {illustrative ? T.galButtonIllustrative : T.galButton}
+      </a>
+    </div>
+  </section>
+
+  <StatBand />
+  <Testimonials />
+
+  {/* -------------------------------------------------------------- Why us */}
+  <section class="container-page py-20">
+    <div class="mx-auto mb-14 max-w-2xl text-center">
+      <p class="eyebrow mb-3">{T.whyEyebrow}</p>
+      <h2 class="text-3xl text-ink sm:text-4xl">{T.whyTitle}</h2>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        config.why_us.map((item) => (
+          <div class="card-hover">
+            <span class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent-50 text-accent-600">
+              <Icon name="check-circle" size={22} />
+            </span>
+            <h3 class="text-lg text-ink">{item.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-soft">
+              {item.description}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <CtaSection />
+</BaseLayout>

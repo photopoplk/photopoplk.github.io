@@ -2,22 +2,28 @@
 /**
  * Social proof band.
  *
- * While `launch.pre_launch` is true this renders the founding-client offer
- * instead of event counters — PhotoPop has not run events yet, and inventing
- * numbers here would be a lie the whole site rests on. Fill in `metrics` and
- * flip the flag once the counts are real.
+ * While `launch.pre_launch` is true this shows the lowest "starting from"
+ * price instead of event counters — PhotoPop has not run enough events yet,
+ * and inventing numbers here would be a lie the whole site rests on. Fill in
+ * `metrics` and flip the flag once the counts are real.
  */
-import { config, showMetrics } from '../lib/config';
+import { config, getConfig, lowestPrice, showMetrics } from '../lib/config';
+import { langFromUrl, localPath } from '../i18n';
+import { ui } from '../i18n/ui';
 import Icon from './Icon.astro';
 
+const lang = langFromUrl(Astro.url);
+const t = ui(lang);
+const local = getConfig(lang);
 const real = showMetrics();
 const m = config.metrics;
+const from = lowestPrice();
 
 const stats = [
-  { value: `${m.events_completed}+`, label: 'Events completed' },
-  { value: `${m.happy_guests.toLocaleString('en-US')}+`, label: 'Happy guests' },
-  { value: `${m.photos_printed.toLocaleString('en-US')}+`, label: 'Photos printed' },
-  { value: `${m.reviews_5star}`, label: 'Five-star reviews' },
+  { value: `${m.events_completed}+`, label: t.stats.events },
+  { value: `${m.happy_guests.toLocaleString('en-US')}+`, label: t.stats.guests },
+  { value: `${m.photos_printed.toLocaleString('en-US')}+`, label: t.stats.photos },
+  { value: `${m.reviews_5star}`, label: t.stats.reviews },
 ];
 ---
 
@@ -42,16 +48,12 @@ const stats = [
         <div class="mx-auto max-w-2xl text-center">
           <span class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3.5 py-1.5 font-display text-xs font-medium tracking-wide text-brand-700">
             <Icon name="bolt" size={14} />
-            {config.launch.launch_label}
+            {local.launch.launch_label}
           </span>
-          <h2 class="mt-6 text-3xl text-ink sm:text-4xl">
-            {config.launch.founding_offer}
-          </h2>
-          <p class="mx-auto mt-4 max-w-xl leading-relaxed text-ink-soft">
-            {config.launch.founding_offer_detail}
-          </p>
-          <a href="/book" class="btn-accent mt-8">
-            Claim founding-client pricing
+          <h2 class="mt-6 text-3xl text-ink sm:text-4xl">{t.band.title(from)}</h2>
+          <p class="mx-auto mt-4 max-w-xl leading-relaxed text-ink-soft">{t.band.detail}</p>
+          <a href={localPath('/packages', lang)} class="btn-accent mt-8">
+            {t.band.button}
             <Icon name="arrow" size={18} />
           </a>
         </div>

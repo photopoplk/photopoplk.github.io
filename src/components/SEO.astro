@@ -2,7 +2,8 @@
 /**
  * Every meta tag from Website_Architecture.md §9.2, plus optional JSON-LD.
  */
-import { config } from '../lib/config';
+import { getConfig } from '../lib/config';
+import { LANGS, LANG_META, TRANSLATED, basePath, langFromUrl, localPath } from '../i18n';
 
 interface Props {
   title: string;
@@ -15,6 +16,8 @@ interface Props {
   schema?: Record<string, unknown>[];
 }
 
+const lang = langFromUrl(Astro.url);
+const config = getConfig(lang);
 const {
   title,
   description = config.seo.default_description,
@@ -29,11 +32,28 @@ const fullTitle = config.seo.title_template.replace('%s', title);
 // Pages build as about.html (see astro.config.mjs) but are served at /about,
 // so drop the file extension to match the links and the sitemap.
 const cleanPath = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
-const canonical = new URL(cleanPath, Astro.site ?? config.site.url);
+// Translated pages use the same address as the links (the home pages end in /).
+const canonicalPath = TRANSLATED.includes(basePath(Astro.url))
+  ? localPath(basePath(Astro.url), lang)
+  : cleanPath;
+const canonical = new URL(canonicalPath, Astro.site ?? config.site.url);
 const ogImageUrl = new URL(ogImage, Astro.site ?? config.site.url);
 // The generated card's size is known; WhatsApp and Facebook render the large
 // preview sooner when they don't have to fetch the image to measure it.
 const isDefaultOgImage = ogImage === config.assets.og_image;
+// Every translated page names its other-language versions, so search engines
+// show Sinhala and Tamil readers the right one.
+const base = basePath(Astro.url);
+const alternates = TRANSLATED.includes(base)
+  ? LANGS.map((l) => ({
+      hreflang: LANG_META[l].html,
+      href: new URL(localPath(base, l), Astro.site ?? config.site.url).href,
+    }))
+  : [];
+const fontFamilies = ['family=DM+Sans:wght@400;500;700'];
+if (lang === 'si') fontFamilies.push('family=Noto+Sans+Sinhala:wght@400;500;700');
+if (lang === 'ta') fontFamilies.push('family=Noto+Sans+Tamil:wght@400;500;700');
+const fontsHref = `https://fonts.googleapis.com/css2?${fontFamilies.join('&')}&display=swap`;
 const gaId = config.analytics.google_analytics_id?.trim();
 ---
 
@@ -47,6 +67,14 @@ const gaId = config.analytics.google_analytics_id?.trim();
 <meta name="author" content={config.seo.author} />
 <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
 <link rel="canonical" href={canonical.href} />
+{
+  alternates.map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />)
+}
+{
+  alternates.length > 0 && (
+    <link rel="alternate" hreflang="x-default" href={alternates[0].href} />
+  )
+}
 
 <meta property="og:site_name" content={config.site.name} />
 <meta property="og:title" content={title} />
@@ -64,7 +92,7 @@ const gaId = config.analytics.google_analytics_id?.trim();
 }
 <meta property="og:url" content={canonical.href} />
 <meta property="og:type" content={ogType} />
-<meta property="og:locale" content="en_US" />
+<meta property="og:locale" content={LANG_META[lang].og} />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
@@ -80,10 +108,7 @@ const gaId = config.analytics.google_analytics_id?.trim();
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link
-  rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap"
-/>
+<link rel="stylesheet" href={fontsHref} />
 
 {
   schema.map((entry) => (
