@@ -39,6 +39,11 @@ Astro 7 (static output) + Tailwind 4 (`@tailwindcss/vite`, tokens in
   shared button and menu words are in `src/i18n/ui.ts`. Customer pages live in
   `src/pages/[...lang]/`. Terms and Privacy stay English-only. When you change
   English copy, change the Sinhala and Tamil next to it in the same commit.
+  Write the Sinhala and Tamil from the meaning of the English, the way a Sri
+  Lankan business writes to customers today, never word for word. Sinhala is
+  friendly spoken style ("බුක් කරන්න", "කොටේෂන් එකක්", "ඇඩ්වාන්ස්") with the
+  English words people actually use. Tamil is Sri Lankan Tamil (மணித்தியாலம்,
+  திகதி, தெரிவுசெய்யுங்கள், முற்பணம், விலை விபரம், இலக்கம்), not Indian Tamil.
 - `public/downloads/PhotoPop-Packages.pdf` — the all-packages flyer offered
   for download on /packages and in the footer. Rebuild it whenever a price or
   package changes.
